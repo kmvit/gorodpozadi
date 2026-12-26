@@ -18,14 +18,15 @@ dc run --rm --no-deps web python manage.py migrate --noinput
 dc run --rm --no-deps web python manage.py configure_site
 dc run --rm --no-deps web python manage.py configure_site
 dc run --rm --no-deps web python manage.py update_index
-echo "Checking PostgreSQL archive"
-if dc exec -T db pg_dump -Fc -U gorodpozadi gorodpozadi | dc exec -T db pg_restore --list >/dev/null; then
-  echo "PostgreSQL archive verified"
-else
-  statuses=("${PIPESTATUS[@]}")
-  printf 'PostgreSQL archive check failed (pg_dump=%s, pg_restore=%s)\n' "${statuses[@]}" >&2
-  exit "$((statuses[1] != 0 ? statuses[1] : statuses[0]))"
-fi
+# Listing reads only the archive's table of contents and can close a pipe before pg_dump finishes.
+dc exec -T --interactive=false db sh -ec '
+  archive=$(mktemp)
+  trap "rm -f -- \"$archive\"" EXIT
+  echo "Creating PostgreSQL archive"
+  pg_dump -Fc -U gorodpozadi -f "$archive" gorodpozadi
+  echo "Checking PostgreSQL archive"
+  pg_restore --list "$archive" >/dev/null
+'
 echo "Checking media archive"
 dc run -T --rm --no-deps web tar -czf - -C /app/media . | tar -tzf - >/dev/null
 dc run --rm --no-deps web python manage.py test --settings=config.settings.dev --noinput
