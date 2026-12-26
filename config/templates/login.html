@@ -1,0 +1,9 @@
+{% extends "accounts/base.html" %}
+{% block title %}Вход{% endblock %}
+{% block panel %}
+<div class="auth-box">
+<h1>Вход</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Войти</button></form>
+<p>Ещё нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p>
+</div>
+{% endblock %}

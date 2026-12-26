@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static wagtailcore_tags wagtailimages_tags %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/journal.css' %}">{% endblock %}
+{% block content %}
+<div class="journal">
+  <div class="journal-head">
+    <div>
+      <div class="journal-crumb"><a href="/">Главная</a> / <a href="{% pageurl journal %}">{{ journal.title }}</a></div>
+      <h1>{% block journal_heading %}{{ journal.title }}{% endblock %}</h1>
+      {% if journal.intro %}<p>{{ journal.intro }}</p>{% endif %}
+      <form method="get" role="search" class="journal-search">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">
+        {% elif filter_heading %}<input type="hidden" name="section" value="{{ request.GET.section }}">{% endif %}
+        {% if order != 'new' %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="8"/><path d="M16 16l6 6"/></svg>
+        <input type="search" aria-label="Найти статью" placeholder="{{ journal.placeholder }}" value="{{ query }}" name="query" maxlength="120" {% if not page %}autofocus{% endif %}>
+        <button>Найти</button>
+      </form>
+    </div>
+    {% if journal.sketch %}{% image journal.sketch width-1000 format-webp alt="" class="journal-art" %}{% endif %}
+  </div>
+  <div class="journal-categories" role="group" aria-label="Фильтр по рубрикам">
+    <a href="{% querystring category=None section=None page=None %}#results"{% if not filter_heading %} aria-current="true"{% endif %}>Все рубрики</a>
+    {% for category in link_categories %}
+    <a href="{% querystring category=category.slug section=None page=None %}#results"{% if category == selected_category %} aria-current="true"{% endif %}>{{ category.title }}</a>
+    {% endfor %}
+  </div>
+  <div class="journal-bar" id="results">
+    <h2>{% if query %}Поиск «{{ query }}»{% elif filter_heading %}{{ filter_heading }}{% else %}Все статьи{% endif %} <span>{{ articles.paginator.count }}</span></h2>
+    {% if query or filter_heading %}<a class="clear" href="{% pageurl journal %}">Сбросить ×</a>{% endif %}
+    {% if articles %}
+    <details class="journal-sort">
+      <summary>{% if order == 'title' %}По названию{% elif order == 'editor' %}Выбор редакции{% else %}Сначала новые{% endif %}</summary>
+      <div>
+        <a href="{% querystring order=None page=None %}#results">Сначала новые</a>
+        <a href="{% querystring order='editor' page=None %}#results">Выбор редакции</a>
+        <a href="{% querystring order='title' page=None %}#results">По названию</a>
+      </div>
+    </details>
+    {% endif %}
+  </div>
+  {% if articles %}
+  <div class="journal-grid">
+    {% for item in articles %}
+    <div class="journal-card">
+      <a href="{% pageurl item %}">
+        {% if forloop.counter <= 3 %}{% image item.wide_cover|default:item.cover fill-800x480 format-webp alt="" %}
+        {% else %}{% image item.wide_cover|default:item.cover fill-800x480 format-webp loading="lazy" alt="" %}{% endif %}
+        <div class="journal-meta"><span>{% if item.rubric %}{{ item.rubric.title }}{% else %}{{ item.get_section_display }}{% endif %}</span>
+          {% if item.first_published_at %}<time datetime="{{ item.first_published_at|date:'c' }}">{{ item.first_published_at|date:"j E Y" }}</time>{% endif %}
+        </div>
+        <h3>{{ item.title }}</h3>
+        {% if item.excerpt %}<p>{{ item.excerpt|truncatechars:138 }}</p>{% endif %}
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  {% if articles.has_other_pages %}
+  <div class="journal-pages" role="navigation" aria-label="Страницы журнала">
+    {% if articles.has_previous %}<a rel="prev" href="{% querystring page=articles.previous_page_number %}#results" aria-label="Назад">←</a>{% endif %}
+    {% for n in page_numbers %}
+      {% if n == articles.number %}<span aria-current="page">{{ n }}</span>
+      {% elif n == articles.paginator.ELLIPSIS %}<span>{{ n }}</span>
+      {% else %}<a href="{% querystring page=n %}#results">{{ n }}</a>{% endif %}
+    {% endfor %}
+    {% if articles.has_next %}<a rel="next" href="{% querystring page=articles.next_page_number %}#results" aria-label="Далее">→</a>{% endif %}
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="journal-empty">
+    <h3>Статей не нашлось</h3>
+    {% if query and filter_heading %}<p>В рубрике «{{ filter_heading }}» нет совпадений.</p>
+    <a href="{% querystring category=None section=None page=None %}#results">Искать во всех рубриках →</a>
+    {% else %}<p>Попробуйте более короткий запрос или выберите другую рубрику.</p><a href="{% pageurl journal %}">Вернуться к журналу →</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

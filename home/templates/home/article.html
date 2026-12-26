@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static wagtailcore_tags wagtailimages_tags community %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/article.css' %}">
+<script defer src="{% static 'js/article.js' %}"></script>
+{% endblock %}
+{% block content %}
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon-house" viewBox="0 0 24 24"><path d="M1 12 12 2l11 10M4 10v12h16V10M9 22v-8h6v8"/></symbol>
+  <symbol id="icon-water" viewBox="0 0 24 24"><path d="M12 2Q5 10 5 15a7 7 0 0 0 14 0Q19 10 12 2ZM9 15q0 3 3 3"/></symbol>
+  <symbol id="icon-paint" viewBox="0 0 24 24"><rect x="2" y="3" width="17" height="7" rx="2"/><path d="M19 6h3v7H12v3"/><rect x="10" y="16" width="4" height="6" rx="1"/></symbol>
+  <symbol id="icon-other" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+</svg>
+{% if page.show_progress %}<div class="read-progress" aria-hidden="true"></div>{% endif %}
+<div class="crumbs" role="navigation" aria-label="Хлебные крошки">
+  <a href="/">Главная</a> / <a href="{% pageurl journal %}">{{ journal.title }}</a> /
+  {% if primary_category %}<a href="{% pageurl primary_category %}">{{ primary_category.title }}</a>
+  {% else %}<a href="{% pageurl journal %}?section={{ page.section }}">{{ page.get_section_display }}</a>{% endif %}
+</div>
+<div class="reading-layout">
+  <article class="reading">
+    <h1>{{ page.title }}</h1>
+    <div class="meta">
+      <span>{% if page.avatar %}{% image page.avatar fill-90x90 alt="" %}{% else %}<img src="{% static 'img/logo.webp' %}" alt="">{% endif %}{{ page.byline }}</span>
+      {% if page.first_published_at %}<time datetime="{{ page.first_published_at|date:'c' }}"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>{{ page.first_published_at|date:"j E Y" }}</time>{% endif %}
+      <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>{{ minutes }} мин чтения</span>
+    </div>
+    {% if page.lead %}<p class="intro">{{ page.lead }}</p>{% endif %}
+    {% if toc %}<details class="mobile-toc"><summary>В этой статье</summary>{% include "home/article/toc.html" %}</details>{% endif %}
+    <figure class="cover">{% image page.wide_cover|default:page.cover max-1600x1200 format-webp fetchpriority="high" %}
+      {% if page.caption %}<figcaption>{{ page.caption }}</figcaption>{% endif %}
+    </figure>
+    {{ reading_html }}
+    {% if article_tools %}<div class="article-tools">
+      <strong>Рассчитать самостоятельно</strong>
+      {% for slug, label in article_tools %}<a href="{% url 'calculator' slug %}">{{ label }} →</a>{% endfor %}
+    </div>{% endif %}
+    {% if categories %}<div class="actions">
+      {% for category in categories %}<a href="{% pageurl category %}">{{ category.title }}</a>{% endfor %}
+    </div>{% endif %}
+    {% if user.is_authenticated and page.pk %}
+      {% has_article user page as bookmarked %}
+      <form class="save-story" method="post" action="{% url 'articles' page.pk %}">{% csrf_token %}
+        <button aria-pressed="{{ bookmarked|yesno:'true,false' }}">{% if bookmarked %}Убрать из закладок{% else %}Сохранить статью{% endif %}</button>
+      </form>
+    {% endif %}
+    {% if calc_form %}<a class="to-calc" href="#estimate">Перейти к расчёту ↓</a>{% endif %}
+  </article>
+  {% if toc or calc_form or thread %}
+  <div class="reading-rail">
+    {% if toc %}<div class="desktop-toc"><h2>В этой статье</h2>{% include "home/article/toc.html" %}</div>{% endif %}
+    {% if calc_form %}
+    <form id="estimate" action="#estimate" method="get">
+      <h2><svg viewBox="0 0 24 24"><use href="#icon-house"/></svg>{{ calc_title }}</h2>
+      {% for field in calc_form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+      <button class="button arrow" type="submit">Рассчитать</button>
+      <output aria-live="polite">{% for name, result in results.items %}<span>{{ name }} <b>{{ result|floatformat:"2g" }} ₽</b></span>{% endfor %}</output>
+    </form>
+    {% endif %}
+    {% if thread %}<a class="forum-invite" href="{% url 'discussion' thread.pk %}">
+      {% if layout.home.forum_image %}{% image layout.home.forum_image width-560 alt="" %}{% else %}<img src="{% static 'img/tea.webp' %}" alt="">{% endif %}
+      <span class="arrow">{{ page.forum_label }}</span></a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% if recommendations %}
+<section class="related"><h2>{{ page.related_title }}</h2>{% include "home/cards.html" with articles=recommendations %}</section>
+{% endif %}
+<dialog class="viewer" aria-label="Просмотр фотографий">
+  <button type="button" class="dismiss" aria-label="Закрыть">×</button>
+  <img alt="">
+  <div><button type="button" data-step="-1" aria-label="Назад">←</button><span aria-live="polite"></span><button type="button" data-step="1" aria-label="Вперёд">→</button></div>
+</dialog>
+{% endblock %}

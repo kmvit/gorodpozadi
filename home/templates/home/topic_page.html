@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static wagtailcore_tags wagtailimages_tags %}
+{% block extra_head %}
+{% if guide %}<link rel="stylesheet" href="{% static 'css/guide.css' %}">{% endif %}
+{% endblock %}
+{% block content %}
+{% if guide %}
+<div class="guide">
+  <div class="guide-intro">
+    <div>
+      <div class="guide-path"><a href="/">Главная</a> / <a href="{% pageurl page.get_parent %}">Рубрики</a> / {{ page.title }}</div>
+      <h1>{{ page.title }}</h1>
+      {% if page.intro %}<p>{{ page.intro }}</p>{% endif %}
+      <img class="sprig" src="{% static 'img/build/sprig.webp' %}" alt="">
+    </div>
+    {% if guide.sketch %}{% image guide.sketch width-950 format-webp class="sketch" alt="" %}{% endif %}
+  </div>
+  {% if stages %}
+  <section class="guide-steps">
+    <h2>{{ guide.heading }}</h2>
+    <div class="steps-list">
+      {% for step, target in stages %}
+      <details name="stage">
+        <summary>
+          <span>{{ forloop.counter|stringformat:"02d" }}</span>
+          {% image step.image width-440 format-webp alt="" %}
+          {{ step.name }}
+        </summary>
+        <div class="step-info">
+          <strong>{{ step.name }}</strong>
+          <p>{{ step.tip }}</p>
+          {% if target %}<a href="{% pageurl target %}">{{ target.title }} →</a>{% endif %}
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  {% if feature %}
+  <a class="guide-feature" href="{% pageurl feature %}">
+    {% image guide.photo|default:feature.cover width-1200 format-webp alt="" %}
+    <div><span>{{ guide.label }}</span><h2>{{ feature.title }}</h2>
+      <span class="button">{{ guide.action }} →</span>
+    </div>
+  </a>
+  {% endif %}
+  {% if listing %}
+  <section id="articles">
+    <div class="guide-titles">
+      <h2>{{ guide.list_title }}</h2>
+      <details class="guide-sort">
+        <summary>{% if order == 'title' %}По названию{% elif order == 'editor' %}Выбор редакции{% else %}Сначала новые{% endif %}</summary>
+        <div>
+          <a href="{% pageurl page %}#articles">Сначала новые</a>
+          <a href="?order=editor#articles">Выбор редакции</a>
+          <a href="?order=title#articles">По названию</a>
+        </div>
+      </details>
+    </div>
+    {% include "home/cards.html" with articles=listing %}
+  </section>
+  {% endif %}
+  <div class="guide-bottom">
+    {% if guide.tools %}
+    <section><h2>{{ guide.tools_title }}</h2>
+      <div class="guide-tools">{% for tool in guide.tools %}
+      <a class="arrow" href="{% url 'calculator' tool.tool %}">{% include "home/tool_icon.html" %}{{ tool.label }}</a>
+      {% endfor %}</div>
+    </section>
+    {% endif %}
+    {% if threads %}
+    <section><h2><a href="{% url 'forum' %}">{{ guide.forum_title }}</a></h2>
+      {% for thread in threads %}
+      <a class="arrow guide-thread" href="{% url 'discussion' thread.pk %}">
+        {% if thread.author.profile.avatar %}<img src="{{ thread.author.profile.avatar.url }}" alt="">
+        {% else %}<img src="{% static 'img/tea.webp' %}" alt="">{% endif %}
+        <div>{{ thread.title }}<small>Ответов {{ thread.replies }}</small></div>
+      </a>
+      {% endfor %}
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<a href="{% pageurl page.get_parent %}">← Все рубрики</a>
+<h1>{{ page.title }}</h1>
+<p>{{ page.intro }}</p>
+{% include "home/cards.html" %}
+{% endif %}
+{% endblock %}

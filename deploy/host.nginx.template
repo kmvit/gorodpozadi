@@ -1,0 +1,23 @@
+# Render only SITE_DOMAIN and PORTAL_PORT with envsubst.
+server {
+    listen 80;
+    server_name ${SITE_DOMAIN};
+    location ^~ /.well-known/acme-challenge/ { root /var/www/gorodpozadi-acme; }
+    location / { return 301 https://${SITE_DOMAIN}$request_uri; }
+}
+server {
+    listen 443 ssl;
+    server_name ${SITE_DOMAIN};
+    ssl_certificate /etc/letsencrypt/live/${SITE_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${SITE_DOMAIN}/privkey.pem;
+    client_max_body_size 52m;
+    access_log off;
+    location / {
+        proxy_set_header Host ${SITE_DOMAIN};
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_read_timeout 110s;
+        proxy_pass http://127.0.0.1:${PORTAL_PORT};
+    }
+}

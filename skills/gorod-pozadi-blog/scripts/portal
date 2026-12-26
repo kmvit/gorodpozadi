@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+root="$(cd "$(dirname "$0")/../../.." && pwd -P)"
+if [ ! -f "$root/local_editor/client.py" ]; then
+    root="$(cd -P "$(dirname "$0")" && cd ../../.. && pwd -P)"
+fi
+cd "$root"
+exec "$root/.venv/bin/python" -m local_editor.client "$@"

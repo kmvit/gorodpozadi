@@ -1,0 +1,10 @@
+.agentdesk .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr));gap:18px}
+.agentdesk .roles section{min-width:0;margin:0;display:flex;flex-direction:column}
+.agentdesk .roles form{margin-top:auto}
+.agentdesk .roles .actions-row{margin:0 0 12px;justify-content:space-between}
+.agentdesk .roles p{margin:0 0 12px}
+.agentdesk .roles label,.agentdesk .roles select{display:block;width:100%;margin-bottom:14px}
+.agentdesk .roles select{margin-top:5px;text-overflow:ellipsis}
+.agentdesk [role=alert]{padding:12px;border-left:3px solid currentColor}
+.agentdesk section textarea,.agentdesk section input[type=text]{width:100%;margin:8px 0 15px}
+.agentdesk .statusline{background:#243a2a}

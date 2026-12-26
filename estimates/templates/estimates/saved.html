@@ -1,0 +1,25 @@
+{% extends "accounts/base.html" %}
+{% load static %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'estimates/builder.css' %}">{% endblock %}
+{% block title %}Мои сметы{% endblock %}
+{% block panel %}
+<a href="/account/#estimates">← Мои расчёты</a>
+<h1>{% if choices|length == 1 %}{{ choices.0.name }}{% else %}Сравнение смет{% endif %}</h1>
+{% if error %}<p>{{ error }}</p>{% else %}
+<p>Цены на момент сохранения. Разница считается от самой низкой общей суммы.</p>
+<div class="compare-wrap"><table>
+<thead><tr><th>Вариант</th>{% for item in choices %}<th>{{ item.name }}<small>{{ item.created|date:"d.m.Y H:i" }}</small></th>{% endfor %}</tr></thead>
+<tbody>
+<tr><th>Дом</th>{% for item in choices %}<td>{{ item.snapshot.area }} м² · {{ item.snapshot.floor }}<br>{{ item.snapshot.region }}</td>{% endfor %}</tr>
+{% for row in choices.0.snapshot.rows|slice:":6" %}
+<tr><th>{{ row.label }}</th>{% for item in choices %}<td>{% for line in item.snapshot.rows %}{% if forloop.counter == forloop.parentloop.parentloop.counter %}{{ line.amount|floatformat:"0g" }} ₽<small>{{ line.choice }}{% if line.manual %} · вручную{% endif %}</small>{% endif %}{% endfor %}</td>{% endfor %}</tr>
+{% endfor %}
+<tr><th>Доплаты</th>{% for item in choices %}<td>{% for line in item.snapshot.rows|slice:"6:" %}{{ line.label }} · {{ line.amount|floatformat:"0g" }} ₽<br>{% empty %}—{% endfor %}</td>{% endfor %}</tr>
+<tr><th>Итого</th>{% for item in choices %}<td><b>{{ item.snapshot.total|floatformat:"0g" }} ₽</b><small>{{ item.snapshot.unit|floatformat:"0g" }} ₽/м²</small></td>{% endfor %}</tr>
+{% if choices|length > 1 %}<tr><th>Разница</th>{% for item in choices %}<td>+{{ item.difference|floatformat:"0g" }} ₽</td>{% endfor %}</tr>{% endif %}
+<tr><th>Скачать</th>{% for item in choices %}<td><a href="{% url 'estimate_export' item.pk 'pdf' %}">PDF</a> · <a href="{% url 'estimate_export' item.pk 'xlsx' %}">Excel</a></td>{% endfor %}</tr>
+</tbody></table></div>
+{% for item in choices %}{% ifchanged item.snapshot.note %}<small>{{ item.snapshot.note }}</small>{% endifchanged %}{% endfor %}
+{% endif %}
+<div class="cost-links"><a class="button" href="{% url 'calculator' 'house' %}">Рассчитать другой вариант</a></div>
+{% endblock %}

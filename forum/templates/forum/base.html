@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/forum.css' %}">
+{% endblock %}
+{% block content %}
+<div class="board">
+  <div class="trail"><a href="/">Главная</a> / <a href="{% url 'forum' %}">Форум</a>
+    {% if active %} / {{ active.title }}{% elif topic %} / <a href="{% url 'forum_section' topic.section.slug %}">{{ topic.section }}</a>{% endif %}
+  </div>
+  {% for message in messages %}<p role="status" class="notice">{{ message }}</p>{% endfor %}
+  {% block board %}{% endblock %}
+</div>
+{% endblock %}

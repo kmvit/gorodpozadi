@@ -1,0 +1,30 @@
+{% extends "wagtailadmin/base.html" %}
+{% load static %}
+{% block titletag %}Подключения редакции{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'editorial/desk.css' %}">{% endblock %}
+{% block content %}
+{% include "wagtailadmin/shared/header.html" with title="Подключения редакции" icon="desktop" %}
+<div class="nice-padding desk">
+<div class="desk-nav"><a href="{% url 'editorial' %}">← Редакция</a>
+<a href="{% url 'editorial' %}?tab=queue">Очередь</a>
+<a href="{% url 'wagtailsettings:edit' 'editorial' 'desksettings' %}">Настройки редакции</a></div>
+<div class="statusline"><span>Codex · {{ cfg.codex|yesno:"включён,выключен" }}</span><span>Выполнение · {{ remote|yesno:"подключённый Mac,сервер Django" }}</span></div>
+{% if secret %}<section><h2>Скопируйте ключ сейчас</h2>
+<p>Он показывается один раз. Вставьте его в приглашение команды connect на Mac. Не передавайте в чате.</p>
+<code>{{ secret }}</code><p><a href="{% url 'editorial_devices' %}">Закрыть</a></p></section>{% endif %}
+<h2>Устройства и ключи</h2>
+{% for device in devices %}<div class="desk-row">
+<div><strong>{{ device.name }}</strong><br>{{ device.get_role_display }}</div>
+<span>{% if not device.active %}Отозван{% elif device.role == "skill" %}По запросу{% elif device.seen > online_since %}На связи{% else %}Нет связи{% endif %}</span>
+<span>{{ device.seen|date:"d.m.Y H:i:s"|default:"Нет обращений" }}<br>{{ device.status }}</span>
+{% if device.active %}<form method="post">{% csrf_token %}<input type="hidden" name="device" value="{{ device.pk }}"><button class="button button-secondary" name="action" value="revoke">Отозвать</button></form>{% endif %}
+</div>{% empty %}<p>Нет подключённых устройств.</p>{% endfor %}
+<section>
+<h2>Новый ключ</h2><p>Обработчик получает задания Codex и возвращает результаты. Скилл читает статьи и создаёт черновики. Публикация через API недоступна.</p>
+<form method="post" class="actions-row">{% csrf_token %}
+<input name="name" required maxlength="80" placeholder="Название устройства" aria-label="Название устройства">
+<select name="role" aria-label="Роль">{% for value,label in roles %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+<button class="button" name="action" value="issue">Создать ключ</button></form>
+</section>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+<div class="cards">
+{% for item in articles %}
+  <a href="{% pageurl item %}">
+    {% if item.wide_cover_id and not compact %}
+      {% image item.wide_cover width-700 alt="" loading="lazy" %}
+    {% else %}
+      {% image item.cover width-700 alt="" loading="lazy" %}
+    {% endif %}
+    {{ item.title }}
+  </a>
+{% empty %}<p>Пока нет новых публикаций.</p>{% endfor %}
+</div>

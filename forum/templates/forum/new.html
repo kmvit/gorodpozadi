@@ -1,0 +1,12 @@
+{% extends "forum/base.html" %}
+{% block title %}Новая тема · Форум{% endblock %}
+{% block board %}
+<div class="conversation">
+  <h1>Новая тема</h1>
+  <form method="post" class="board-form">
+    {% csrf_token %}{{ form.as_p }}
+    <button>Отправить на модерацию</button>
+    <small>Тема появится после проверки редактором.</small>
+  </form>
+</div>
+{% endblock %}

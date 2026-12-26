@@ -1,0 +1,43 @@
+{% extends "accounts/base.html" %}
+{% load wagtailcore_tags %}
+{% block title %}Личный кабинет{% endblock %}
+{% block panel %}
+{% include "accounts/identity.html" %}
+<div class="account-links">
+<a href="{% url 'member' user.pk %}">Публичный профиль ↗</a>
+<a href="#estimates">Мои сметы</a><a href="#notifications">Уведомления</a><a href="#saved">Закладки</a><a href="#following">Подписки</a>
+<form action="/logout/" method="post">{% csrf_token %}<button>Выйти</button></form>
+</div>
+<details {% if form.errors %}open{% endif %}>
+<summary>Редактировать профиль</summary>
+<p>{{ user.email }}</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
+<small>Имя, описание и фотографию смогут увидеть гости форума. Для аватара выберите изображение до 5 МБ.</small>
+<button>Сохранить</button></form>
+</details>
+<section id="notifications"><h2>Уведомления</h2>
+{% for notice in notices %}
+<a class="entry" href="{% url 'post_link' notice.post_id %}">{% if not notice.read %}● {% endif %}Ответ в теме «{{ notice.post.topic.title }}»<small>{{ notice.created|date:"j E, H:i" }} · {{ notice.post.body|truncatechars:100 }}</small></a>
+{% empty %}Здесь появятся ответы из тем, на которые вы подписаны.{% endfor %}
+{% if notices %}<form method="post" action="{% url 'mark_read' %}">{% csrf_token %}<button>Отметить все прочитанными</button></form>{% endif %}
+</section>
+<section id="estimates"><h2>Мои сметы</h2>
+<form action="{% url 'estimate_compare' %}" method="get">
+{% for item in estimates %}
+<div class="entry"><label><input type="checkbox" name="id" value="{{ item.pk }}" aria-label="Сравнить {{ item.name }}"> </label>
+<a href="{% url 'estimate_detail' item.pk %}">{{ item.name }} · {{ item.snapshot.total|floatformat:"0g" }} ₽</a>
+<small>{{ item.snapshot.area }} м² · {{ item.snapshot.region }} · {{ item.created|date:"d.m.Y H:i" }}</small></div>
+{% empty %}Пока нет сохранённых расчётов.{% endfor %}
+{% if estimates|length > 1 %}<button>Сравнить варианты</button><small>Выберите от двух до четырёх смет.</small>{% endif %}
+</form>
+<a href="{% url 'calculator' 'house' %}">Рассчитать стоимость дома →</a></section>
+<section id="saved"><h2>Закладки</h2>
+{% for article in saved_articles %}<a class="entry" href="{% pageurl article %}">{{ article.title }}<small>Журнал</small></a>{% endfor %}
+{% for topic in favorites %}<a class="entry" href="{% url 'discussion' topic.pk %}">{{ topic.title }}<small>Форум</small></a>{% endfor %}
+{% if not saved_articles and not favorites %}Сохраняйте статьи и обсуждения, чтобы вернуться к ним позже.{% endif %}
+</section>
+<section id="following"><h2>Подписки</h2>
+{% for topic in following %}<a class="entry" href="{% url 'discussion' topic.pk %}">{{ topic.title }}</a>{% empty %}Подпишитесь на тему в <a href="/forum/">форуме</a>, чтобы получать уведомления.{% endfor %}
+</section>
+<section><h2>Мои темы</h2>{% include "home/topics.html" with topics=questions %}</section>
+{% endblock %}

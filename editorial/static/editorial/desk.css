@@ -1,0 +1,30 @@
+.desk{padding-bottom:5rem;line-height:1.55;overflow-wrap:anywhere;max-width:1440px}
+.desk .desk-nav,.desk .statusline,.desk .actions-row,.desk .desk-row{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
+.desk .desk-nav{border-bottom:1px solid var(--w-color-border-furniture);font-weight:600}
+.desk .desk-nav a{padding:.75rem 0}
+.desk .desk-nav a:last-child{margin-inline-start:auto}
+.desk [aria-current]{box-shadow:0 3px var(--w-color-text-link-default)}
+.desk .statusline{background:var(--w-color-surface-menus);color:#fff;padding:1rem 1.4rem;border-radius:.6rem;justify-content:space-between;font-size:.9rem;margin:1.6rem 0}
+.desk .desk-row{border-bottom:1px solid var(--w-color-border-furniture);padding:1.1rem 0}
+.desk .desk-row>:first-child{flex:2;min-width:190px}
+.desk .desk-row>span:not(:first-child){flex:1;min-width:100px}
+.desk .desk-row p{margin:.35rem 0 0}
+.desk summary{cursor:pointer;font-weight:600}
+.desk section{border:1px solid var(--w-color-border-furniture);padding:1.4rem;border-radius:.6rem;margin:1rem 0}
+.desk .columns{display:grid;grid-template-columns:1.4fr 1fr;gap:1rem}
+.desk .copy{white-space:pre-wrap;line-height:1.7;margin-bottom:1rem}
+.desk .actions-row{margin:1rem 0}
+.desk .actions-row h2,.desk .actions-row h3{margin:0 auto 0 0}
+.desk input[type=search]{max-width:25rem}
+.desk textarea,.desk input[type=file]{width:100%;margin-bottom:1rem}
+.desk button:disabled{opacity:.55;cursor:not-allowed}
+.desk .review{max-width:78ch;margin:2rem auto;line-height:1.7}
+@media(max-width:850px){.desk .columns{display:block}.desk .desk-row{align-items:flex-start;gap:.8rem}.desk .desk-row>:first-child{flex-basis:100%}}
+.desk .section-preview{scroll-margin:5rem}
+.desk .section-preview figure{margin:1rem 0}
+.desk .section-preview figure img{display:block;width:100%;height:auto;border-radius:10px}
+.desk .section-preview figcaption{font-size:.94rem;margin-top:.5rem}
+.desk .picture-edit{margin:1.5rem 0 2rem;padding:1rem;border:1px solid var(--w-color-border-furniture);border-radius:8px}
+.desk .picture-field{margin:1rem 0}
+.desk .picture-field label{display:block;margin-bottom:.3rem}
+.desk .picture-field select{max-width:100%}

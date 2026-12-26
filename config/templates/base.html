@@ -1,0 +1,49 @@
+{% load static wagtailcore_tags wagtailuserbar portal wagtailimages_tags community seo_tags %}
+{% portal as layout %}
+{% seo_metadata as seo %}
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if seo.title %}{{ seo.title }}{% else %}{% block title %}{{ page.title }}{% endblock %} · {{ layout.home.title|default:"Город позади" }}{% endif %}</title>
+{% include "seo/head.html" %}
+{% if request.in_preview_panel %}<base target="_blank">{% endif %}
+<link rel="stylesheet" href="{% static 'css/config.css' %}">
+<link rel="stylesheet" href="{% static 'css/community.css' %}">
+<script defer src="{% static 'js/config.js' %}"></script>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+{% wagtailuserbar %}
+<header>
+<a class="brand" href="/">{% if layout.home.logo %}{% image layout.home.logo width-220 alt="" %}{% else %}<img src="{% static 'img/logo.webp' %}" alt="">{% endif %}{{ layout.home.title|default:"Город позади"|wordwrap:7|linebreaksbr }}</a>
+<nav id="menu" aria-label="Основное меню">
+{% for item in layout.navigation %}
+<div class="nav-group">
+  <a href="{{ item.url }}"{% if item.url == request.path %} aria-current="page"{% endif %}>{{ item.label }}</a>
+  {% if item.children %}
+  <button class="expand" aria-label="Подменю «{{ item.label }}»" aria-expanded="false" aria-controls="group-{{ forloop.counter }}"><svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5"/></svg></button>
+  <div class="submenu" id="group-{{ forloop.counter }}" hidden>
+    {% for sub in item.children %}<a href="{{ sub.url }}">{{ sub.label }}</a>{% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endfor %}
+</nav>
+<a href="/search/" aria-label="Поиск" class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="8"/><path d="M16 16l6 6"/></svg></a>
+{% if user.is_authenticated %}{% unread_count user as count %}<a class="button account-link" href="{% url 'account' %}">Кабинет{% if count %}<span class="unread">{{ count }}</span>{% endif %}</a>{% else %}<a class="button" href="/login/">Войти</a>{% endif %}
+<button class="menu" aria-controls="menu" aria-expanded="false" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+</header>
+<main>{% block content %}{% endblock %}</main>
+<footer>
+  <div class="signature"><a href="/">{{ layout.home.title|default:"Город позади" }}</a>
+    {% if layout.home.tagline %}<p>{{ layout.home.tagline }}</p>{% endif %}
+    {% if layout.home.email %}<a href="mailto:{{ layout.home.email }}">{{ layout.home.email }}</a>{% endif %}
+  </div>
+  {% for column in layout.columns %}<div>
+    <strong>{{ column.heading }}</strong>
+    {% for link in column.links %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
+  </div>{% endfor %}
+</footer>
+</body></html>

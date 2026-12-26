@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block extra_head %}<meta name="referrer" content="strict-origin">{% endblock %}
+{% block content %}
+<div class="account">
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+{% block panel %}{% endblock %}
+</div>
+{% endblock %}

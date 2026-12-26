@@ -1,0 +1,11 @@
+{% extends "accounts/base.html" %}
+{% block title %}{{ member.profile.name|default:member.username }}{% endblock %}
+{% block panel %}
+{% include "accounts/identity.html" %}
+<section><h2>Последние темы</h2>{% include "home/topics.html" with topics=questions %}</section>
+<section><h2>Последние ответы</h2>
+{% for answer in answers %}
+<a class="entry" href="{% url 'post_link' answer.pk %}">{{ answer.topic.title }}<small>{{ answer.body|truncatechars:160 }}</small></a>
+{% empty %}Пока нет опубликованных ответов.{% endfor %}
+</section>
+{% endblock %}

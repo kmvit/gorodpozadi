@@ -1,0 +1,5 @@
+<div class="identity">
+{% if member.profile.avatar %}<img src="{{ member.profile.avatar.url }}" alt="">{% else %}<span>{{ member.username|first|upper }}</span>{% endif %}
+<div><h1>{{ member.profile.name|default:member.username }}</h1><small>@{{ member.username }} · На сайте с {{ member.date_joined|date:"j E Y" }}</small></div>
+</div>
+{% if member.profile.bio %}{{ member.profile.bio|linebreaks }}{% endif %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static wagtailimages_tags %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'estimates/tools.css' %}">{% endblock %}
+{% block content %}
+<div class="tools-page">
+  <div class="tools-path"><a href="/">Главная</a> / {{ heading }}</div>
+  <div class="tools-heading"><div><h1>{{ heading }}</h1><p>{{ directory.intro }}</p></div>
+    <img src="{% static 'img/build/sprig.webp' %}" alt="">
+  </div>
+  <div class="tool-grid">
+  {% for block in directory.tools %}
+    <a class="tool-tile" href="{% url 'calculator' block.block_type %}">
+      {% if block.value.image %}{% image block.value.image max-1024x760 format-webp alt="" %}
+      {% elif block.block_type == 'house' %}<img src="{% static 'estimates/house.webp' %}" alt="">
+      {% else %}<img src="{% static 'estimates/tools/' %}{{ block.block_type }}.webp" alt="" {% if forloop.counter > 4 %}loading="lazy"{% endif %}>
+      {% endif %}
+      <div>
+        {% if forloop.first %}<span class="kicker">С чего начать</span>{% endif %}
+        <h2>{{ block.value.title }}</h2>
+        <p>{{ block.value.intro }}</p>
+        {% if forloop.first %}<span class="button">Перейти к расчёту →</span>{% endif %}
+      </div>
+    </a>
+  {% endfor %}
+  </div>
+  <p class="tool-note">{{ directory.note }}</p>
+</div>
+{% endblock %}

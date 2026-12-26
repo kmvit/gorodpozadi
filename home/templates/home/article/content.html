@@ -1,0 +1,39 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+{% if page.body %}{{ page.body|richtext }}{% endif %}
+{% for block in page.content %}
+  {% with data=block.value %}
+    {% if block.block_type == "heading" %}
+      <h2>{{ data }}</h2>
+    {% elif block.block_type == "illustration" and data.image %}
+      <figure class="inline-photo">
+        {% image data.image max-2000x1600 format-webp as large %}
+        <a href="{{ large.url }}" data-photo aria-label="Увеличить изображение — {{ data.alt }}">
+          {% image data.image width-1440 format-webp loading="lazy" decoding="async" alt=data.alt %}
+        </a>
+        {% if data.caption or data.credit %}
+          <figcaption>{{ data.caption }}{% if data.credit %}<small>{{ data.credit }}</small>{% endif %}</figcaption>
+        {% endif %}
+      </figure>
+    {% elif block.block_type == "gallery" %}
+      <div class="photo-grid">
+        {% for photo in data %}{% if photo.image %}
+        <figure>
+          {% image photo.image max-1800x1400 as large %}
+          <a href="{{ large.url }}" data-photo aria-label="Увеличить фото {{ forloop.counter }}">
+            {% image photo.image fill-740x490 format-webp loading="lazy" %}
+          </a>
+          {% if photo.caption %}<figcaption>{{ photo.caption }}</figcaption>{% endif %}
+        </figure>
+        {% endif %}{% endfor %}
+      </div>
+    {% elif block.block_type == "advice" %}
+      <div class="advice"><strong>{{ data.heading }}</strong>{{ data.text|richtext }}
+        <div>{% if data.photo %}{% image data.photo fill-96x96 loading="lazy" alt="" %}{% endif %}{{ data.author }}</div>
+      </div>
+    {% elif block.block_type == "table" %}
+      <div class="article-table" tabindex="0">{% include_block block %}</div>
+    {% else %}
+      {% include_block block %}
+    {% endif %}
+  {% endwith %}
+{% endfor %}

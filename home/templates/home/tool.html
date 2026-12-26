@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static wagtailimages_tags measurement %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'estimates/tools.css' %}">
+<script defer src="{% static 'estimates/tools.js' %}"></script>
+{% endblock %}
+{% block content %}
+<div class="tools-page">
+  <div class="tools-path"><a href="/">Главная</a> / <a href="{% url 'tools' %}">{{ directory_title }}</a> / {{ heading }}</div>
+  <div class="tools-heading"><div><h1>{{ heading }}</h1><p>{{ card.intro }}</p></div></div>
+  <div class="tool-calc">
+    <form data-tool method="post" action="#result" id="tool-form">{% csrf_token %}
+      <h2>Параметры</h2>
+      <div class="tool-inputs">
+        {% for field in parameters %}
+        <div{% if field.field.widget.input_type == 'checkbox' %} class="check-field"{% endif %}>
+          {{ field.label_tag }}{{ field }}<div class="errors" id="error-{{ field.name }}">{{ field.errors }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% if compare_rows %}
+      <details class="comparison-lines" {% if form.errors %}open{% endif %}>
+        <summary>Сверить работы по позициям</summary>
+        <p>Укажите только те доплаты, которые ещё не вошли в суммы выше.</p>
+        {% for label, line in compare_rows %}
+        <fieldset><legend>{{ label }}</legend>
+          {% for status, price in line %}
+          <div class="line-side">
+            <label for="{{ status.id_for_label }}">Смета {% if forloop.first %}А{% else %}Б{% endif %}</label>
+            {{ status }}
+            <div class="line-price">{{ price.label_tag }}{{ price }}<div class="errors" id="error-{{ price.name }}">{{ price.errors }}</div></div>
+          </div>
+          {% endfor %}
+        </fieldset>
+        {% endfor %}
+      </details>
+      {% endif %}
+      <div class="tool-controls"><button>Рассчитать →</button><a href="{{ request.path }}">Сбросить</a></div>
+      <p class="tool-note">{{ note }}</p>
+    </form>
+    <section class="tool-output">
+      {% if card.image %}{% image card.image max-600x420 format-webp alt="" %}
+      {% else %}<img src="{% static tool_art %}" alt="">{% endif %}
+      <div id="result" aria-live="polite">
+        {% if rows %}
+        <h2>{% if results %}Результат{% else %}Пример расчёта{% endif %}</h2>
+        <dl>{% for name,value,unit in rows %}<div><dt>{{ name }}</dt>
+          <dd>{% if '₽' in unit %}{{ value|floatformat:"-2g" }}{% else %}{{ value|quantity }}{% endif %} {{ unit }}</dd>
+        </div>{% endfor %}</dl>
+        {% if verdict %}<p>{{ verdict }}</p>{% endif %}
+        {% else %}<p>Проверьте введённые значения.</p>{% endif %}
+      </div>
+      <button class="print-tool" type="button" hidden>Распечатать или сохранить PDF</button>
+    </section>
+  </div>
+  <section class="tool-method"><h2>Как считаем</h2><p>{{ card.method }}</p>
+    <a href="{% url 'tools' %}">Все калькуляторы →</a></section>
+  {% include "estimates/related.html" %}
+</div>
+{% endblock %}

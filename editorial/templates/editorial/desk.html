@@ -1,0 +1,144 @@
+{% extends "wagtailadmin/base.html" %}
+{% load static wagtailimages_tags %}
+{% block titletag %}Редакция{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'editorial/desk.css' %}">{% endblock %}
+{% block extra_js %}{{ versions.0.parts.0.form.media.js }}{% endblock %}
+{% block content %}
+{% include "wagtailadmin/shared/header.html" with title="Редакция" icon="edit" %}
+<div class="nice-padding desk">
+<div class="desk-nav">
+  <a href="{% url 'editorial' %}" {% if tab == 'plan' %}aria-current="page"{% endif %}>Контент-план {{ count }}</a>
+  <a href="{% url 'editorial' %}?tab=keywords" {% if tab == 'keywords' %}aria-current="page"{% endif %}>Семантика {{ words }}</a>
+  <a href="{% url 'editorial' %}?tab=queue" {% if tab == 'queue' %}aria-current="page"{% endif %}>Очередь {{ pending }}</a>
+  <a href="{% url 'editorial_devices' %}">Подключения</a>
+  <a href="{% url 'wagtailsettings:edit' 'editorial' 'desksettings' %}">Настройки редакции</a>
+</div>
+<div class="statusline">
+  <span>{% if online %}● Обработчик активен{% else %}○ Нет связи с обработчиком{% endif %}</span>
+  {% if remote %}<span>Mac · {{ mac_online|yesno:"на связи,нет связи" }}</span>{% endif %}
+  <span>Codex · {% if cfg.codex %}осталось {{ codex_left }} из {{ cfg.codex_limit }}{% else %}выключен{% endif %}</span>
+  <span>Яндекс · {% if cfg.yandex %}осталось {{ yandex_left }} из {{ cfg.yandex_limit }}{% else %}выключен{% endif %}</span>
+  <span>Выпуск по расписанию · {{ cfg.publish|yesno:"вкл,выкл" }}</span>
+</div>
+{% if plan %}
+<div class="actions-row"><h2>{{ plan.title }}</h2>
+<a class="button" href="{% url 'wagtailsnippets_editorial_plan:edit' plan.pk %}">Изменить план</a>
+{% if article %}<a class="button button-secondary" href="{% url 'wagtailadmin_pages:view_draft' article.pk %}" target="_blank" rel="noopener">Посмотреть статью</a>
+<a class="button button-secondary" href="{% url 'wagtailadmin_pages:edit' article.pk %}">Статья и расписание</a>{% endif %}</div>
+<p>{{ plan.get_section_display }} · Регион {{ plan.region }} · {{ plan.focus }} · {{ plan.target|date:"j E Y"|default:"Без даты" }}</p>
+<div class="columns">
+<section>
+<h3>Техническое задание</h3>
+{% if plan.brief %}<div class="copy">{{ plan.brief }}</div>{% else %}
+<form method="post">{% csrf_token %}<button class="button" name="action" value="brief">Собрать ТЗ</button></form>{% endif %}
+{% if plan.sources %}<h3>Факты и источники</h3><div class="copy">{{ plan.sources }}</div>{% endif %}
+{% if plan.notes %}<h3>Что обновить</h3><div class="copy">{{ plan.notes }}</div>{% endif %}
+<form method="post">{% csrf_token %}<button class="button" name="action" value="draft" {% if not cfg.codex or not plan.brief %}disabled{% endif %}>{% if article %}Подготовить обновление{% else %}Написать статью{% endif %} · Codex</button></form>
+<p>Codex получит ТЗ, факты, ключевые фразы, заметки и предыдущий текст. Результат можно проверить до сохранения в журнал.</p>
+</section>
+<section>
+<h3>Обложка</h3>
+{% if plan.cover %}{% image plan.cover max-380x195 %}{% elif article %}{% image article.cover max-380x195 %}{% else %}<p>Выберите фото в плане или сгенерируйте обложку после подготовки текста.</p>{% endif %}
+<p>{{ plan.illustration }}</p>
+<form method="post">{% csrf_token %}<button class="button button-secondary" name="action" value="art" {% if not cfg.codex or not plan.illustration %}disabled{% endif %}>Создать обложку · Codex</button></form>
+{% if article %}
+<h3>Проверка SEO</h3>
+{% for issue in issues %}<p>• {{ issue }}</p>{% empty %}<p>Базовые проверки пройдены.</p>{% endfor %}
+{% if article.go_live_at %}<p>Дата в статье · {{ article.go_live_at }}</p>{% endif %}
+{% endif %}
+</section>
+</div>
+{% for version in versions %}
+<section class="review" {% if forloop.first %}id="preview"{% endif %}>
+<h3>Предпросмотр № {{ version.pk }} · {{ version.output.title }}</h3>
+<p>{{ version.output.seo_title }} — {{ version.output.description }}</p>
+<strong>{{ version.output.lead }}</strong>
+{% for row in version.output.expenses %}<p>{{ row.name }} — {{ row.amount }} ₽</p>{% endfor %}
+<p>{{ version.output.expense_note }}</p>
+<details><summary>Описание иллюстрации от Codex</summary><p>{{ version.output.illustration }}</p></details>
+{% for entry in version.parts %}
+<div id="section-{{ version.pk }}-{{ entry.index }}" class="section-preview">
+  <h3>{{ entry.part.heading }}</h3>
+  {% for paragraph in entry.part.paragraphs %}
+    <p>{{ paragraph }}</p>
+    {% if entry.photo.image and entry.photo.after == forloop.counter %}
+      <figure>{% image entry.photo.image max-900x640 alt=entry.photo.alt %}
+        <figcaption>{{ entry.photo.caption }}{% if entry.photo.credit %} · {{ entry.photo.credit }}{% endif %}</figcaption>
+      </figure>
+    {% endif %}
+  {% endfor %}
+  <details class="picture-edit">
+    <summary>{% if entry.photo.image %}Изменить иллюстрацию{% elif entry.photo.prompt %}Идея иллюстрации от Codex{% else %}Добавить иллюстрацию{% endif %}</summary>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="job" value="{{ version.pk }}">
+      <input type="hidden" name="section" value="{{ entry.index }}">
+      {% for field in entry.form %}
+      <div class="picture-field">{{ field.label_tag }}{{ field }}</div>
+      {% endfor %}
+      <button class="button" name="action" value="picture">Сохранить в предпросмотре</button>
+      <button class="button button-secondary" name="action" value="draw" {% if not cfg.codex %}disabled{% endif %}>Создать через Codex · 1 вызов</button>
+    </form>
+  </details>
+</div>
+{% endfor %}
+<h3>Проверить перед выпуском</h3>
+{% for point in version.output.checks %}<p>• {{ point }}</p>{% endfor %}
+{% if article %}<p>Заменит текст и разделы новой ревизии. Проверьте расположение галерей, таблиц и советов после сохранения.</p>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="job" value="{{ version.pk }}">
+<button class="button" name="action" value="apply" {% if not article and not plan.cover %}disabled{% endif %}>Сохранить черновик в Wagtail</button>
+<button class="button button-secondary" name="action" value="discard">Отклонить</button></form>
+</section>
+{% endfor %}
+<section>
+<div class="actions-row"><h3>Позиции домена в Яндексе</h3>
+<form method="post">{% csrf_token %}<button class="button button-secondary" name="action" value="rank" {% if not cfg.yandex or not cfg.domain %}disabled{% endif %}>Проверить · 1 запрос</button></form></div>
+{% if plan.revision_needed %}<p>Требуется пересмотр. После обновления снимите отметку в плане.</p>{% endif %}
+{% for p in positions %}<div class="desk-row"><span>{{ p.date|date:"d.m.Y H:i" }} · {{ p.domain }} · {{ p.phrase }} · регион {{ p.region }}<br>{{ p.url }}</span>
+<strong>{{ p.rank|default:"Вне выдачи" }} · Δ {{ p.delta|default_if_none:"—" }}</strong></div>
+{% empty %}<p>Нет замеров. Настройте домен и лимит в настройках редакции.</p>{% endfor %}
+</section>
+<h3>Задания</h3>{% include "editorial/jobs.html" %}
+{% else %}
+{% if tab != "queue" %}
+<form class="actions-row" method="get"><input type="hidden" name="tab" value="{{ tab }}"><input type="search" name="q" value="{{ q }}" placeholder="Поиск по названию" aria-label="Поиск"><button class="button button-secondary">Найти</button>
+{% if tab == "plan" %}<a class="button" href="{% url 'wagtailsnippets_editorial_plan:add' %}">Новый материал</a>{% endif %}
+</form>
+{% endif %}
+{% if tab == "keywords" %}
+<div class="columns">
+<section><h3>Wordstat · регион {{ cfg.region }}</h3>
+<form method="post">{% csrf_token %}<textarea name="phrases" required rows="3" placeholder="По одной фразе на строку"></textarea>
+<button class="button" name="action" value="collect" {% if not cfg.yandex %}disabled{% endif %}>Собрать · 1 запрос за фразу</button></form></section>
+<section><h3>Импорт выгрузки</h3>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="file" name="file" required accept=".csv">
+<button class="button button-secondary" name="action" value="csv">Загрузить CSV</button></form>
+<p>UTF-8, разделитель «;». Колонки — Дата выгрузки, Исходная фраза, Вариант, Запросы.</p></section>
+</div>
+<div class="actions-row"><h2>Кластеры · {{ groups }}</h2>
+<form method="post">{% csrf_token %}<button class="button button-secondary" name="action" value="cluster">Пересчитать</button></form>
+<a href="{% url 'wagtailsnippets_editorial_keyword:list' %}">Все фразы</a></div>
+<p>Показана максимальная частотность одной фразы. Раскройте группу и нажмите на запрос для ручной правки.</p>
+{% for group in rows %}<div class="desk-row"><details><summary>{{ group.cluster }} · {{ group.size }} фраз</summary>
+{% for word in group.words %}<p><a href="{% url 'wagtailsnippets_editorial_keyword:edit' word.pk %}">{{ word.phrase }}</a> · {{ word.volume }}</p>{% endfor %}</details>
+<span>{{ group.peak }} за 30 дней</span>
+<form method="post">{% csrf_token %}<input type="hidden" name="keyword" value="{{ group.key }}"><button class="button button-secondary" name="action" value="plan">В план + ТЗ</button></form></div>{% endfor %}
+{% elif tab == "queue" %}
+<div class="actions-row"><h2>Задания</h2><a href="?tab=queue">Обновить</a></div>
+{% include "editorial/jobs.html" with jobs=rows %}
+{% else %}
+{% for item in rows %}
+<div class="desk-row">
+<div><a href="{% url 'editorial_plan' item.pk %}"><strong>{{ item.title }}</strong></a>
+<p>{{ item.focus }} · {{ item.get_section_display }}{% if item.revision_needed %} · Требуется пересмотр{% endif %}</p></div>
+<span>{{ item.target|date:"d.m.Y"|default:"Без даты" }}</span>
+<span>{% if item.has_preview %}<a href="{% url 'editorial_plan' item.pk %}#preview">Текст на проверке</a>{% elif item.article.scheduled_revision %}Запланировано{% elif item.article.has_unpublished_changes %}Черновик{% elif item.article.live %}Обновление статьи{% elif item.article %}Не опубликовано{% elif item.brief %}ТЗ готово{% else %}Идея{% endif %}
+{% if item.has_position %}<br>Яндекс · {{ item.last_rank|default:"Вне выдачи" }}{% endif %}</span>
+<a class="button button-secondary" href="{% url 'editorial_plan' item.pk %}">Открыть</a>
+</div>
+{% empty %}<section><h2>Добавьте первую тему</h2>Перейдите в <a href="?tab=keywords">семантику</a> для создания материала из кластера или добавьте тему вручную.</section>{% endfor %}
+{% endif %}
+<div class="actions-row">{% if rows.has_previous %}<a href="{% querystring page=rows.previous_page_number %}">← Назад</a>{% endif %}{{ rows.number }} / {{ rows.paginator.num_pages }}{% if rows.has_next %}<a href="{% querystring page=rows.next_page_number %}">Далее →</a>{% endif %}</div>
+{% endif %}
+</div>
+{% endblock %}

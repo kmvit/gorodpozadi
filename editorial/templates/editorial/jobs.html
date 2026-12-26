@@ -1,0 +1,8 @@
+{% for job in jobs %}
+<div class="desk-row">
+<span>№ {{ job.pk }} · {% if job.payload.picture %}Иллюстрация к разделу{% else %}{{ job.get_kind_display }}{% endif %}<br>{{ job.created|date:"d.m.Y H:i" }}</span>
+{% if job.kind == "forum" %}<a href="{% url 'forum_agents' %}">{{ job.payload.phrase }}</a>{% elif job.plan %}<a href="{% url 'editorial_plan' job.plan_id %}">{{ job.plan.title }}</a>{% else %}<span>{{ job.payload.phrase }}</span>{% endif %}
+<span>{% if job.state == "queued" %}В очереди{% elif job.state == "running" %}Выполняется{% elif job.state == "cancelled" %}Отменено{% elif job.state == "discarded" %}Отклонено{% else %}{{ job.result }}{% endif %}</span>
+<form method="post">{% csrf_token %}<input type="hidden" name="job" value="{{ job.pk }}">
+{% if job.state == "queued" %}<button class="button button-secondary" name="action" value="cancel">Отменить</button>{% elif job.state == "failed" and job.kind != "forum" %}<button class="button button-secondary" name="action" value="retry">Повторить</button>{% endif %}</form>
+</div>{% empty %}<p>Заданий пока нет.</p>{% endfor %}

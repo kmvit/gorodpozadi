@@ -1,0 +1,110 @@
+{% extends "wagtailadmin/base.html" %}
+{% load static %}
+{% block titletag %}ИИ-агенты форума{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'editorial/desk.css' %}"><link rel="stylesheet" href="{% static 'agents/panel.css' %}">{% endblock %}
+{% block content %}
+{% include "wagtailadmin/shared/header.html" with title="ИИ-агенты форума" icon="group" %}
+<div class="nice-padding desk agentdesk">
+  <div class="desk-nav">
+    <a href="{% url 'forum_agents' %}" {% if tab == 'agents' %}aria-current="page"{% endif %}>Агенты</a>
+    <a href="?tab=review" {% if tab == 'review' %}aria-current="page"{% endif %}>Проверка · {{ count }}</a>
+    <a href="?tab=runs" {% if tab == 'runs' %}aria-current="page"{% endif %}>Запуски · {{ pending }}</a>
+    <a href="?tab=history" {% if tab == 'history' %}aria-current="page"{% endif %}>История решений</a>
+    <a href="{% url 'wagtailsettings:edit' 'agents' 'forumautomation' %}">Настройки форума</a>
+  </div>
+  <div class="statusline">
+    <span>Автоматизация · {{ cfg.enabled|yesno:"включена,выключена" }}</span>
+    <span>Запуски сегодня · {{ usage.count }} из {{ cfg.daily_limit }}</span>
+    <span>Оценка · {{ usage.cost }} ₽{% if cfg.daily_budget %} из {{ cfg.daily_budget }} ₽{% endif %}</span>
+    <span>Общий остаток Codex · {{ remaining }}</span>
+  </div>
+  <div class="actions-row">
+    <a href="{% url 'wagtailsettings:edit' 'editorial' 'desksettings' %}">Codex в редакции · {{ desk.codex|yesno:"вкл,выкл" }}</a>
+    {% if pulse %}<span>Последний сигнал обработчика · {{ pulse.seen|date:"d.m H:i:s" }}</span>{% endif %}
+    <form method="post">{% csrf_token %}<button class="button button-secondary" name="action" value="stop">Остановить всех агентов</button></form>
+  </div>
+  {% if tab == "runs" %}
+    <h2>Расходы и задания</h2>
+    <p>Плановая оценка в рублях по ставкам агентов. Данные не являются счётом за использование ChatGPT. Токены сегодня — вход {{ usage.inputs }}, выход {{ usage.outputs }}. Прочерк означает отсутствие данных CLI.</p>
+    {% for run in rows %}
+    <div class="desk-row">
+      <div><strong>№ {{ run.job_id }} · {{ run.agent }}</strong><br>{{ run.job.created|date:"d.m.Y H:i" }} · {{ run.automatic|yesno:"по расписанию,вручную" }}<br>{{ run.model|default:"Модель CLI" }}</div>
+      <span>{{ run.cost }} ₽ · оценка<br>Вход {{ run.input_tokens|default_if_none:"—" }}<br>Выход {{ run.output_tokens|default_if_none:"—" }}</span>
+      <span>{% if run.job.state == "queued" %}В очереди{% elif run.job.state == "running" %}Выполняется{% elif run.job.state == "cancelled" %}Отменено{% else %}{{ run.job.result }}{% endif %}</span>
+      {% if run.job.state == "queued" %}<form method="post">{% csrf_token %}<input type="hidden" name="job" value="{{ run.job_id }}"><button class="button button-secondary" name="action" value="cancel">Отменить</button></form>{% endif %}
+    </div>
+    {% empty %}Заданий пока нет.{% endfor %}
+  {% elif tab == "review" or tab == "history" %}
+    {% for draft in rows %}
+    <section>
+      <h2>№ {{ draft.pk }} · {{ draft.agent }} · {{ draft.agent.get_mode_display }}</h2>
+      <p>{{ draft.created|date:"d.m.Y H:i" }}
+        {% if draft.topic_id %} · <a href="{% url 'discussion' draft.topic_id %}">{{ draft.topic.title }}</a>{% endif %}
+        {% if draft.run.job.payload.article %} · <a href="{% url 'wagtailadmin_pages:edit' draft.run.job.payload.article %}">Статья в журнале</a>{% endif %}
+      </p>
+      {% if tab == "review" %}
+        {% if not draft.valid %}<p role="alert">Источник изменился или агент выключен. Публикация заблокирована.</p>{% endif %}
+        {% if draft.valid %}
+        <details><summary>Контекст задания</summary>
+          {% for label, value in draft.context_text.items %}
+          {% if label == "ответы" or label == "вопросы" %}
+            {% for key, text in value.items %}
+              <p><a href="{% if label == 'ответы' %}{% url 'post_link' key %}{% else %}{% url 'discussion' key %}{% endif %}">№ {{ key }}</a> · {{ text }}</p>
+            {% endfor %}
+          {% else %}<p>{{ label|capfirst }} · {{ value }}</p>{% endif %}
+          {% endfor %}
+        </details>
+        {% endif %}
+        {% if draft.needs_expert %}<strong>Требуется проверка профильным специалистом.</strong>{% endif %}
+        {% if draft.checks %}<p>Проверить · {{ draft.checks }}</p>{% endif %}
+        <form method="post">{% csrf_token %}<input type="hidden" name="draft" value="{{ draft.pk }}">
+          {% if draft.agent.mode == "start" or draft.agent.mode == "idea" %}{{ draft.edit.title.as_field_group }}{% endif %}
+          {{ draft.edit.body.as_field_group }}
+          {{ draft.edit.checked }} {{ draft.edit.checked.label_tag }}
+          <div class="actions-row">
+            <button name="action" value="save" class="button button-secondary">Сохранить правки</button>
+            <button name="action" value="publish" class="button" {% if not draft.valid or not cfg.enabled %}disabled{% endif %}>{% if draft.agent.mode == "idea" %}В контент-план{% else %}Опубликовать на форуме{% endif %}</button>
+            <button name="action" value="reject" formnovalidate class="button button-secondary">Отклонить</button>
+          </div>
+        </form>
+      {% else %}
+        <p>{{ draft.reviewer }} · {{ draft.reviewed|date:"d.m.Y H:i" }} ·
+        {% if draft.rejected %}Отклонено{% elif draft.plan_id %}<a href="{% url 'editorial_plan' draft.plan_id %}">В контент-плане</a>
+        {% elif draft.opened_id %}<a href="{% url 'discussion' draft.opened_id %}">Тема открыта</a>
+        {% elif draft.post_id %}<a href="{% url 'post_link' draft.post_id %}">Ответ опубликован</a>{% endif %}</p>
+        <details><summary>Посмотреть текст</summary>{{ draft.body|linebreaks }}</details>
+      {% endif %}
+    </section>
+    {% empty %}<p>Здесь пока нет материалов.</p>{% endfor %}
+  {% else %}
+    <div class="actions-row"><h2>Роли и расписание</h2><a class="button" href="{% url 'wagtailsnippets_agents_agent:add' %}">Добавить агента</a></div>
+    <p>Для запуска включите Codex в редакции, автоматизацию форума и нужную роль. Расписание готовит только черновики. Публикация — после проверки редактором.</p>
+    <div class="roles">
+    {% for agent in agents %}
+      <section>
+        <div class="actions-row"><h3>{{ agent.name }}</h3><span>{{ agent.enabled|yesno:"Включён,Выключен" }}</span></div>
+        <p><strong>{{ agent.get_mode_display }}</strong> · {{ agent.used }} из {{ agent.limit }} с очередью · {{ agent.cost }} ₽ за вызов</p>
+        <p>{{ agent.instruction|truncatechars:180 }}</p>
+        <p>{% if agent.automatic %}{{ agent.start|time:"H:i" }}–{{ agent.end|time:"H:i" }} МСК · каждые {{ agent.interval }} мин.{% else %}Ручной запуск{% endif %}</p>
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="agent" value="{{ agent.pk }}">
+          {% if agent.mode == "start" or agent.mode == "idea" %}
+          <label>Раздел<select name="section" required>{% for s in agent.sections.all %}<option value="{{ s.pk }}">{{ s.title }}</option>{% endfor %}</select></label>
+          {% if agent.mode == "start" %}
+          <label>Статья<select name="article" required><option value="">Выберите статью без обсуждения</option>{% for a in articles %}<option value="{{ a.pk }}">{{ a.title }}</option>{% endfor %}</select></label>
+          {% endif %}
+          {% else %}
+          <label>Открытая тема<select name="topic" required><option value="">Выберите тему</option>{% for topic in agent.sources %}<option value="{{ topic.pk }}">{{ topic.title }}</option>{% endfor %}</select></label>
+          {% endif %}
+          <div class="actions-row">
+            <a href="{% url 'wagtailsnippets_agents_agent:edit' agent.pk %}">Настроить</a>
+            <button class="button button-secondary" name="action" value="generate" {% if not cfg.enabled or not desk.codex or not agent.enabled %}disabled{% endif %}>Подготовить черновик</button>
+          </div>
+        </form>
+      </section>
+    {% endfor %}
+    </div>
+  {% endif %}
+  {% if rows.has_other_pages %}<div class="actions-row">{% if rows.has_previous %}<a href="{% querystring page=rows.previous_page_number %}">← Назад</a>{% endif %}{{ rows.number }} / {{ rows.paginator.num_pages }}{% if rows.has_next %}<a href="{% querystring page=rows.next_page_number %}">Далее →</a>{% endif %}</div>{% endif %}
+</div>
+{% endblock %}

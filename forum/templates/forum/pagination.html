@@ -1,0 +1,7 @@
+{% if results.has_other_pages %}
+<div class="board-pages">
+  {% if results.has_previous %}<a href="{% querystring page=results.previous_page_number %}">← Назад</a>{% endif %}
+  {{ results.number }} из {{ results.paginator.num_pages }}
+  {% if results.has_next %}<a href="{% querystring page=results.next_page_number %}">Далее →</a>{% endif %}
+</div>
+{% endif %}

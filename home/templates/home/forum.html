@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+{% block title %}{% if topic %}{{ topic.title }}{% else %}Форум{% endif %}{% endblock %}
+{% block content %}<article>
+{% if topic %}
+<a href="/forum/">← Форум</a><h1>{{ topic.title }}</h1>
+{% if source %}<p>Обсуждаем статью <a href="{% pageurl source %}">«{{ source.title }}» →</a></p>{% endif %}
+{% for post in posts %}<strong>{{ post.author }}</strong>{{ post.body|linebreaks }}{% empty %}<p>Ответов пока нет.</p>{% endfor %}
+{% if request.GET.sent %}<p>Ваш ответ отправлен на модерацию.</p>{% endif %}
+{% if topic.closed %}Обсуждение закрыто{% elif user.is_authenticated %}
+<form method="post" action="{% url 'reply' topic.pk %}">{% csrf_token %}<label>Ваш ответ<textarea required name="body" maxlength="5000"></textarea></label><button>Отправить</button></form>
+{% else %}<a class="button" href="/login/?next={{ request.path }}">Войти и ответить</a>{% endif %}
+{% else %}<h1>Форум</h1>{% include "home/topics.html" %}{% endif %}
+</article>{% endblock %}

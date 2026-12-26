@@ -1,0 +1,44 @@
+{% extends "forum/base.html" %}
+{% load wagtailcore_tags %}
+{% block title %}{{ topic.title }} · Форум{% endblock %}
+{% block board %}
+<div class="conversation">
+  <h1>{{ topic.title }}</h1>
+  <small>{% if topic.author %}{% include "accounts/author.html" with writer=topic.author %}{% else %}Редакция{% endif %} · {{ topic.created|date:"j E Y" }}</small>
+  {{ topic.body|linebreaks }}
+  {% if user.is_authenticated %}
+  <div class="actions">
+    <form method="post" action="{% url 'bookmarks' topic.pk %}">{% csrf_token %}<button aria-pressed="{{ saved|yesno:'true,false' }}">{% if saved %}Убрать из закладок{% else %}В закладки{% endif %}</button></form>
+    <form method="post" action="{% url 'subscriptions' topic.pk %}">{% csrf_token %}<button aria-pressed="{{ following|yesno:'true,false' }}">{% if following %}Отписаться{% else %}Подписаться на ответы{% endif %}</button></form>
+  </div>
+  {% endif %}
+  {% if source %}<a class="source" href="{% pageurl source %}"><small>Обсуждаем статью</small>{{ source.title }} →</a>{% endif %}
+  <h2 id="answers">Ответы <span>{{ topic.replies }}</span></h2>
+  {% for post in posts %}
+  <div class="board-post" id="post-{{ post.pk }}">
+    {% include "accounts/author.html" with writer=post.author %}
+    <a href="#post-{{ post.pk }}">{{ post.created|date:"j E Y, H:i" }}</a>
+    {% if post.quote.approved and post.quote.topic_id == topic.pk %}
+    <blockquote><a href="{% url 'post_link' post.quote.pk %}">{{ post.quote.author.username }}</a> · {{ post.quote.body|truncatechars:320 }}</blockquote>
+    {% endif %}
+    {{ post.body|linebreaks }}
+    <div class="actions">
+      {% if user.is_authenticated and post.author_id != user.pk %}
+      <form method="post" action="{% url 'helpful' post.pk %}">{% csrf_token %}<button aria-pressed="{{ post.voted|yesno:'true,false' }}">Полезно · {{ post.votes }}</button></form>
+      {% else %}<small>Полезно · {{ post.votes }}</small>{% endif %}
+      {% if user.is_authenticated and not topic.closed %}<a href="?quote={{ post.pk }}#answer">Цитировать</a>{% endif %}
+    </div>
+  </div>
+  {% empty %}<p>Ответов пока нет.</p>{% endfor %}
+  {% include 'forum/pagination.html' with results=posts %}
+  {% if topic.closed %}<p class="notice">Обсуждение закрыто.</p>
+  {% elif user.is_authenticated %}
+  <form id="answer" method="post" class="board-form" action="{% url 'reply' topic.pk %}">
+    {% csrf_token %}
+    {% if quote %}<blockquote>{{ quote.author.username }} · {{ quote.body|truncatechars:320 }} <a href="{{ request.path }}#answer">Отменить</a></blockquote><input type="hidden" name="quote" value="{{ quote.pk }}">{% endif %}
+    {{ form.as_p }}
+    <button>Отправить ответ</button><small>Ответ появится после проверки модератором.</small>
+  </form>
+  {% else %}<a class="button" href="/login/?next={{ request.path|urlencode }}">Войти и ответить</a>{% endif %}
+</div>
+{% endblock %}

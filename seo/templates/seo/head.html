@@ -1,0 +1,21 @@
+{% load static %}
+<meta name="robots" content="{{ seo.robots }}">
+{% if seo.description %}<meta name="description" content="{{ seo.description }}">{% endif %}
+{% if seo.canonical %}<link rel="canonical" href="{{ seo.canonical }}">{% endif %}
+{% if seo.social %}
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="{{ seo.brand }}">
+<meta property="og:type" content="{{ seo.og_type }}">
+<meta property="og:url" content="{{ seo.canonical }}">
+<meta property="og:title" content="{{ seo.og_title }}">
+<meta property="og:description" content="{{ seo.og_description }}">
+<meta property="og:image" content="{{ seo.image }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ seo.og_title }}">
+<meta name="twitter:description" content="{{ seo.og_description }}">
+<meta name="twitter:image" content="{{ seo.image }}">
+{% endif %}
+{% if seo.graph %}<script type="application/ld+json">{{ seo.graph }}</script>{% endif %}
+{% if seo.yandex %}<meta name="yandex-verification" content="{{ seo.yandex }}">{% endif %}
+{% if seo.google %}<meta name="google-site-verification" content="{{ seo.google }}">{% endif %}
+{% if seo.counter %}<script defer src="{% static 'seo/metrica.js' %}" data-counter="{{ seo.counter }}" data-goals="{{ seo.goals|yesno:'yes,no' }}"></script>{% endif %}

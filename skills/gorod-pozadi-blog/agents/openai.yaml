@@ -1,0 +1,4 @@
+interface:
+  display_name: "Город позади"
+  short_description: "Статьи, иллюстрации и черновики для Wagtail"
+  default_prompt: "Используй $gorod-pozadi-blog, чтобы подготовить черновик для журнала «Город позади»."

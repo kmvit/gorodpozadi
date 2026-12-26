@@ -1,0 +1,99 @@
+name: gorodpozadi
+
+x-app: &app
+  image: gorodpozadi-web:${RELEASE_SHA:?set RELEASE_SHA}
+  environment: &env
+    DJANGO_SETTINGS_MODULE: config.settings.production
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
+    SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN}
+    RELEASE_SHA: ${RELEASE_SHA:?set RELEASE_SHA}
+    POSTGRES_HOST: db
+    POSTGRES_DB: gorodpozadi
+    POSTGRES_USER: gorodpozadi
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    REDIS_CACHE_URL: redis://cache:6379/1
+    EMAIL_HOST: ${EMAIL_HOST:-}
+    EMAIL_PORT: ${EMAIL_PORT:-587}
+    EMAIL_USE_SSL: ${EMAIL_USE_SSL:-0}
+    EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+    EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+    DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-}
+    ENABLE_REGISTRATION: ${ENABLE_REGISTRATION:-0}
+    HSTS_SECONDS: ${HSTS_SECONDS:-3600}
+  depends_on:
+    db: {condition: service_healthy}
+    cache: {condition: service_healthy}
+  restart: unless-stopped
+  init: true
+  security_opt: ["no-new-privileges:true"]
+  volumes: ["media:/app/media"]
+  logging: &logs
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gorodpozadi
+      POSTGRES_USER: gorodpozadi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "gorodpozadi", "-d", "gorodpozadi"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    logging: *logs
+  cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    logging: *logs
+  web:
+    <<: *app
+    build:
+      context: .
+      target: web
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os,urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8000/healthz/',headers={'Host':os.environ['SITE_DOMAIN'],'X-Forwarded-Proto':'https'}),timeout=4)"
+      interval: 8s
+      timeout: 6s
+      retries: 12
+  worker:
+    <<: *app
+    command: ["python", "manage.py", "editorial_worker"]
+    environment:
+      <<: *env
+      WORDSTAT_TOKEN: ${WORDSTAT_TOKEN:-}
+      WORDSTAT_FOLDER_ID: ${WORDSTAT_FOLDER_ID:-}
+    healthcheck:
+      test: ["CMD", "python", "manage.py", "shell", "-c", "from editorial.models import Heartbeat,timezone; assert (timezone.now()-Heartbeat.objects.get(pk=1).seen).total_seconds()<150"]
+      interval: 45s
+      timeout: 10s
+      retries: 3
+  edge:
+    image: gorodpozadi-edge:${RELEASE_SHA:?set RELEASE_SHA}
+    build:
+      context: .
+      target: edge
+    depends_on:
+      web: {condition: service_healthy}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORTAL_PORT:-18137}:8080"
+    volumes: ["media:/srv/media:ro"]
+    logging: *logs
+volumes:
+  db:
+  media:

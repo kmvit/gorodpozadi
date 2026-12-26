@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load static wagtailimages_tags %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'estimates/builder.css' %}">
+<script defer src="{% static 'estimates/builder.js' %}"></script>
+{% endblock %}
+{% block content %}
+<div class="builder" data-user="{{ user.is_authenticated|yesno:'yes,no' }}" data-home="{% url 'calculator' 'house' %}">
+  <div class="route"><a href="/">Главная</a> / <a href="/tools/">Калькуляторы</a> / Стоимость дома</div>
+  <div class="builder-head">
+    <div><h1>{{ cfg.title }}</h1><p>{{ cfg.note }}</p></div>
+    <img src="{% static 'img/build/sprig.webp' %}" alt="">
+  </div>
+  {% if results %}<p>По вашим параметрам, включая доплаты{% for label, value in results.items %} — {{ value|floatformat:"2g" }} ₽{% endfor %}. Ниже можно составить отдельную смету по этапам.</p>{% endif %}
+  <noscript><form method="get" class="simple-form">{{ form.as_p }}<button>Рассчитать</button></form><style>.wizard{display:none}</style></noscript>
+  <form class="wizard" data-tool method="post">
+    {% csrf_token %}
+    <div class="progress-steps" role="group" aria-label="Этапы расчёта">
+      <button type="button" data-step="1" aria-current="step"><b>1</b>Параметры</button>
+      <button type="button" data-step="2"><b>2</b>Конструкции</button>
+      <button type="button" data-step="3"><b>3</b>Смета</button>
+    </div>
+    <div class="mobile-cost">Итого <strong data-total>{{ quote.total|floatformat:"0g" }} ₽</strong></div>
+    <div class="workspace">
+      <div class="pane" data-pane="1">
+        <h2>Каким будет ваш дом?</h2>
+        <div class="area-line"><label for="floor-area">Общая площадь дома</label><span><input type="number" id="floor-area" min="30" max="500" value="100" required> м²</span></div>
+        <input id="area-slider" aria-label="Площадь дома в квадратных метрах" type="range" min="30" max="500" value="100">
+        <div class="scale"><span>30 м²</span><span>500 м²</span></div>
+        <fieldset class="levels"><legend>Этажность</legend>
+        {% for item in options.floor %}
+          <label><input type="radio" name="floor" value="{{ item.code }}" {% if forloop.first %}checked{% endif %}><span>{{ item.name }}</span></label>
+        {% endfor %}
+        </fieldset>
+        <fieldset class="technologies"><legend>Технология строительства</legend>
+        {% for item in options.wall %}
+          <label><input type="radio" name="wall" value="{{ item.code }}" {% if forloop.first %}checked{% endif %}>
+            <span><img src="{{ item.image|default:'/static/estimates/overview.webp' }}" alt="">{{ item.name }}</span>
+          </label>
+        {% endfor %}
+        </fieldset>
+        <label class="region">Регион
+          <select data-key="region">{% for item in options.region %}<option value="{{ item.code }}">{{ item.name }}</option>{% endfor %}</select>
+        </label>
+        <button class="next" type="button" data-step="2">Выбрать конструкции →</button>
+      </div>
+      <div data-pane="2" hidden>
+        <h2>Выберите элемент дома</h2>
+        <div class="drawing">
+          {% if cfg.drawing %}{% image cfg.drawing width-1500 alt="Дом в разрезе" %}{% else %}<img src="{% static 'estimates/house.webp' %}" alt="Дом в разрезе">{% endif %}
+          <button type="button" data-part="roof">Кровля</button>
+          <button type="button" data-part="wall">Стены</button>
+          <button type="button" data-part="base">Фундамент</button>
+        </div>
+        <div class="materials">
+        {% for key, choices in options.items %}
+          {% if key != 'floor' and key != 'region' %}
+          <label>{% for code, title in groups.items %}{% if key == code %}{{ title }}{% endif %}{% endfor %}
+            <select data-key="{{ key }}">{% for item in choices %}<option value="{{ item.code }}">{{ item.name }}</option>{% endfor %}</select>
+            <small data-price="{{ key }}"></small>
+          </label>
+          {% endif %}
+        {% endfor %}
+        </div>
+        <div class="move"><button class="light" type="button" data-step="1">← Назад</button><button type="button" data-step="3">Открыть смету →</button></div>
+      </div>
+      <div data-pane="3" hidden>
+        <h2>Смета по этапам</h2>
+        <p class="configuration"></p>
+        <p class="hint">Сумму каждой строки можно заменить своей. Ручные суммы остаются фиксированными при изменении параметров.</p>
+        <div id="lines"></div><div id="extras"></div>
+        <button id="add" type="button" class="plain">＋ Добавить расход</button>
+        <div class="grand">Итого <strong data-total></strong></div>
+        <div class="move"><button class="light" type="button" data-step="2">← Конструкции</button><button type="button" class="plain" id="reset">Начать заново</button></div>
+      </div>
+      <div class="summary">
+        <div class="overview">
+          {% if cfg.overview %}{% image cfg.overview width-800 alt="" %}{% else %}<img src="{% static 'estimates/overview.webp' %}" alt="">{% endif %}
+        </div>
+        <div class="distribution" hidden>
+          <h2>Ваш бюджет</h2>
+          <div class="donut" aria-hidden="true"><img src="{% static 'img/logo.webp' %}" alt=""></div>
+          <div class="legend"></div>
+        </div>
+        <div class="totals" aria-live="polite">
+          <h2>Предварительная стоимость</h2>
+          <strong data-total>{{ quote.total|floatformat:"0g" }} ₽</strong><span id="unit">{{ quote.unit|floatformat:"0g" }} ₽/м²</span>
+        </div>
+        <dl class="subtotals"></dl>
+        <div class="downloads" hidden>
+          <button type="button" data-action="pdf">Скачать PDF</button>
+          <button type="button" class="light" data-action="xlsx">Excel</button>
+        </div>
+        <details class="saving">
+          <summary>Сохранить расчёт</summary>
+          <label>Название варианта<input id="estimate-name" required maxlength="80" value="Мой дом"></label>
+          {% if user.is_authenticated %}<button type="button" data-action="save">Сохранить в кабинете</button>
+          {% else %}<a href="/login/?next={{ request.path|urlencode }}" class="button login-save">Войти для сохранения</a>{% endif %}
+        </details>
+        <div role="status" class="feedback"></div>
+        {% if user.is_authenticated %}<a class="cabinet" href="/account/#estimates">Мои сметы и сравнение →</a>{% endif %}
+      </div>
+    </div>
+    <details class="method"><summary>Как формируется стоимость</summary>
+      <p>Укажите суммарную площадь всех этажей. Для каждого этапа умножаем её на ставку за м² и коэффициент региона. Для фундамента, стен, кровли и фасада дополнительно учитываем этажность. Округляем каждую строку до рубля.</p>
+      <p class="coeffs"></p>
+      <p>Схема дома иллюстративная. Для проверки цен и подходящих конструкций нужны проект, данные об участке и предложения подрядчиков.</p>
+    </details>
+  </form>
+</div>
+{% include "estimates/related.html" %}
+{{ options|json_script:"rates" }}{{ state|json_script:"initial" }}{{ groups|json_script:"labels" }}
+{% endblock %}

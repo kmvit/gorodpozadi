@@ -1,0 +1,5 @@
+<ol class="chapters">
+  {% for anchor, name in toc %}
+    <li><a href="#{{ anchor }}"{% if forloop.first %} aria-current="location"{% endif %}><span>{{ forloop.counter|stringformat:"02d" }}</span>{{ name }}</a></li>
+  {% endfor %}
+</ol>

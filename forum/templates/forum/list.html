@@ -1,0 +1,51 @@
+{% extends "forum/base.html" %}
+{% load static wagtailimages_tags %}
+{% block title %}{% if active %}{{ active.title }} · {% endif %}Форум{% endblock %}
+{% block board %}
+<div class="board-head">
+  <div>
+    <h1>{% if active %}{{ active.title }}{% else %}{{ layout.home.board_title|default:"Форум соседей" }}{% endif %}</h1>
+    {% if active.description %}<p>{{ active.description }}</p>{% elif not active and layout.home.board_intro %}<p>{{ layout.home.board_intro }}</p>{% endif %}
+    <a class="button" href="{% url 'new_topic' %}{% if active %}?section={{ active.pk }}{% endif %}">＋ Создать тему</a>
+  </div>
+  {% if layout.home.forum_image %}{% image layout.home.forum_image width-520 alt="" class="tea" %}{% else %}<img class="tea" alt="" src="{% static 'img/tea.webp' %}">{% endif %}
+</div>
+<div class="board-grid">
+  <div class="board-sections">
+    <h2>Разделы</h2>
+    <a href="{% url 'forum' %}"{% if not active %} aria-current="page"{% endif %}>Все обсуждения <span>{{ total }}</span></a>
+    {% for section in sections %}
+    <a href="{% url 'forum_section' section.slug %}"{% if active == section %} aria-current="page"{% endif %}>{{ section.title }} <span>{{ section.total }}</span></a>
+    {% endfor %}
+  </div>
+  <div>
+    <form class="board-search" role="search">
+      <input type="hidden" name="tab" value="{{ tab }}">
+      <input type="search" name="q" value="{{ query }}" maxlength="120" placeholder="Поиск по вопросам{% if active %} раздела{% endif %}" aria-label="Поиск по вопросам">
+      <button>Найти</button>
+    </form>
+    <div class="board-tabs">
+      <a href="?q={{ query|urlencode }}"{% if tab == 'recent' %} aria-current="page"{% endif %}>Последние</a>
+      <a href="?tab=popular&amp;q={{ query|urlencode }}"{% if tab == 'popular' %} aria-current="page"{% endif %}>Популярные</a>
+      <a href="?tab=open&amp;q={{ query|urlencode }}"{% if tab == 'open' %} aria-current="page"{% endif %}>Без ответа</a>
+    </div>
+    {% for item in topics %}
+    <div class="board-row">
+      <div>
+        <a class="board-label" href="{% url 'forum_section' item.section.slug %}">{{ item.section.title }}</a>
+        <h2><a href="{% url 'discussion' item.pk %}">{{ item.title }}</a></h2>
+        <small>{% firstof item.author.username "Редакция" %} · {{ item.created|date:"j E Y" }}{% if item.closed %} · Обсуждение закрыто{% endif %}</small>
+      </div>
+      <a class="reply-count" href="{% url 'discussion' item.pk %}#answers" aria-label="Ответов {{ item.replies }}">
+        <svg viewBox="0 0 24 24"><path d="M7 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-5 4z"/></svg>{{ item.replies }}
+      </a>
+    </div>
+    {% empty %}
+    {% if query %}<p>По запросу «{{ query }}» тем не найдено.</p><a class="board-label" href="{{ request.path }}">Сбросить поиск</a>
+    {% elif tab == "open" %}<p>Вопросов без ответа пока нет.</p>
+    {% else %}<p>Здесь пока нет обсуждений. Задайте первый вопрос в этом разделе.</p>{% endif %}
+    {% endfor %}
+    {% include 'forum/pagination.html' with results=topics %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+<div class="topic-grid">
+{% for item in items %}
+<a href="{% pageurl item %}">{% image item.cover width-640 loading="lazy" alt="" %}<span>{{ item.title }}</span></a>
+{% endfor %}
+</div>

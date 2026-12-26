@@ -1,0 +1,3 @@
+{% for topic in topics %}
+<a class="topic" href="/forum/topics/{{ topic.pk }}/">{{ topic.title }}<small>{{ topic.section.title }} · Ответов {{ topic.replies }}</small></a>
+{% empty %}<p>Открытых обсуждений пока нет.</p>{% endfor %}
