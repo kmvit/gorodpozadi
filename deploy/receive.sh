@@ -2,7 +2,7 @@
 # The public key on the server is restricted to this entry point.
 set -euo pipefail
 umask 077
-base=/srv/gorodpozadi
+base=/opt/gorodpozadi
 cd "$base"
 export GIT_TERMINAL_PROMPT=0
 exec 9>"$base/release.lock"
