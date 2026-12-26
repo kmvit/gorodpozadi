@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source deploy/ci-env.sh
+docker compose version
 dc() { docker compose -p gpverify -f compose.production.yml "$@"; }
 if [[ -n "$(dc ps -aq)" ]] || docker volume inspect gpverify_db >/dev/null 2>&1 || docker volume inspect gpverify_media >/dev/null 2>&1; then
   echo "Temporary stack gpverify already exists, refusing to reuse it." >&2; exit 1
@@ -17,7 +18,16 @@ dc run --rm --no-deps web python manage.py migrate --noinput
 dc run --rm --no-deps web python manage.py configure_site
 dc run --rm --no-deps web python manage.py configure_site
 dc run --rm --no-deps web python manage.py update_index
-dc exec -T db pg_dump -Fc -U gorodpozadi gorodpozadi | dc exec -T db pg_restore --list >/dev/null
+# Listing reads only the archive's table of contents and can close a pipe before pg_dump finishes.
+dc exec -T --interactive=false db sh -ec '
+  archive=$(mktemp)
+  trap "rm -f -- \"$archive\"" EXIT
+  echo "Creating PostgreSQL archive"
+  pg_dump -Fc -U gorodpozadi -f "$archive" gorodpozadi
+  echo "Checking PostgreSQL archive"
+  pg_restore --list "$archive" >/dev/null
+'
+echo "Checking media archive"
 dc run -T --rm --no-deps web tar -czf - -C /app/media . | tar -tzf - >/dev/null
 dc run --rm --no-deps web python manage.py test --settings=config.settings.dev --noinput
 dc up -d --no-build --wait --wait-timeout 160

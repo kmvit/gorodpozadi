@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-base=/srv/gorodpozadi
+base=/opt/gorodpozadi
 cd "$(dirname "$0")/.."
 export RELEASE_SHA="${RELEASE_SHA:-$(git rev-parse HEAD)}"
 dest="$base/backups/$(date -u +%Y%m%dT%H%M%SZ)-$RELEASE_SHA"

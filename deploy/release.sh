@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-base=/srv/gorodpozadi
+base=/opt/gorodpozadi
 export RELEASE_SHA="${1:?expected SHA}"
 [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ && "$PWD" == "$base/releases/$RELEASE_SHA" ]] || exit 64
 env_file="$base/production.env"
