@@ -1,9 +1,16 @@
 # Render only SITE_DOMAIN and PORTAL_PORT with envsubst.
 server {
     listen 80;
-    server_name ${SITE_DOMAIN};
+    server_name ${SITE_DOMAIN} www.${SITE_DOMAIN};
     location ^~ /.well-known/acme-challenge/ { root /var/www/gorodpozadi-acme; }
-    location / { return 301 https://${SITE_DOMAIN}$request_uri; }
+    location / { return 308 https://${SITE_DOMAIN}$request_uri; }
+}
+server {
+    listen 443 ssl;
+    server_name www.${SITE_DOMAIN};
+    ssl_certificate /etc/letsencrypt/live/${SITE_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${SITE_DOMAIN}/privkey.pem;
+    return 308 https://${SITE_DOMAIN}$request_uri;
 }
 server {
     listen 443 ssl;
