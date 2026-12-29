@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up the active portal release
+ConditionPathExists=/opt/gorodpozadi/current/deploy/backup.sh
+
+[Service]
+Type=oneshot
+User=gorodpozadi
+WorkingDirectory=/opt/gorodpozadi/current
+ExecStart=/usr/bin/flock -w 60 /opt/gorodpozadi/release.lock /bin/bash deploy/backup.sh

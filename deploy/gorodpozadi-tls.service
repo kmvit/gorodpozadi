@@ -1,0 +1,9 @@
+[Unit]
+Description=Issue the initial certificate and activate the portal HTTPS host
+After=network-online.target nginx.service
+Wants=network-online.target
+ConditionPathExists=/etc/gorodpozadi/https.conf
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /etc/gorodpozadi/activate-tls.sh

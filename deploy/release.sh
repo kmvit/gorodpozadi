@@ -23,6 +23,13 @@ run configure_site
 run update_index
 dc up -d --no-build --wait --wait-timeout 180
 bash deploy/smoke.sh
+# The first installation may be staged before the public certificate exists.
+# Keep current and the release log reserved for externally verified releases.
+if [[ ! -e "$base/current" && -f "$base/stage-first-sha" ]] &&
+   [[ "$(cat "$base/stage-first-sha")" == "$RELEASE_SHA" ]]; then
+    echo "Staged $RELEASE_SHA locally. Run the normal release after TLS activation."
+    exit 0
+fi
 curl -fsS --max-time 15 --retry 3 "https://$SITE_DOMAIN/healthz/" | python3 -c \
   'import json,sys,os; value=json.load(sys.stdin); assert value["revision"]==os.environ["RELEASE_SHA"] and value["status"]=="ok"'
 ln -sfn "$PWD" "$base/next"
