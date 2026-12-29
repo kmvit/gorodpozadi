@@ -2,5 +2,5 @@ server {
     listen 80;
     server_name ${SITE_DOMAIN} www.${SITE_DOMAIN};
     location ^~ /.well-known/acme-challenge/ { root /var/www/gorodpozadi-acme; }
-    location / { return 503; }
+    location / { return 308 https://${SITE_DOMAIN}$request_uri; }
 }
