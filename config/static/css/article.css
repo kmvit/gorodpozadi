@@ -4,9 +4,9 @@
 .crumbs a{color:var(--ink)}
 .crumbs a:hover,.chapters a:hover{color:var(--clay)}
 .reading-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--gap);align-items:stretch}
-.reading{margin:0;max-width:none;min-width:0;font:500 clamp(18px,1.58vw,22px)/1.63 Manrope,sans-serif}
+.reading{margin:0;max-width:none;min-width:0;font:500 clamp(17px,1.45vw,19px)/1.63 Manrope,sans-serif}
 .reading:only-child{grid-column:1/-1;width:min(100%,850px);margin:auto}
-.reading h1{font-size:clamp(42px,4.65vw,66px);margin:0 0 26px;line-height:1.04}
+.reading h1{font-size:clamp(36px,3.9vw,52px);margin:0 0 26px;line-height:1.04}
 .reading h2{scroll-margin:32px;margin:1.2em 0 .45em}
 .reading p{margin:1em 0}
 .reading p a,.reading li a,.to-calc{color:var(--clay);text-decoration:underline;text-underline-offset:.18em}
@@ -23,11 +23,11 @@
 .reading figcaption{font-size:.8em;margin-top:8px;color:#565c47}
 .reading-rail{border-left:1px solid var(--line);padding-left:var(--gap);overflow-wrap:anywhere;min-width:0;color:var(--ink)}
 .desktop-toc{background:#fffaf1;position:sticky;top:0;z-index:1;padding:8px 0 22px;max-height:48vh;overflow:auto}
-.reading-rail h2,.forum-invite{font:700 clamp(26px,2.7vw,39px)/1.08 PT,serif;letter-spacing:-.03em}
+.reading-rail h2,.forum-invite{font:700 clamp(23px,2.3vw,30px)/1.08 PT,serif;letter-spacing:-.03em}
 .chapters{margin:0;padding:0 0 0 11px;list-style:none}
 .chapters li{position:relative}
 .chapters li:not(:last-child):before{content:"";position:absolute;left:0;top:1.35em;height:100%;border-left:2px solid #9fa882}
-.chapters a{display:flex;gap:.65em;padding:.6em 0 .6em 1.6em;line-height:1.28;color:#24271f;font-weight:700;font-size:clamp(17px,1.65vw,23px)}
+.chapters a{display:flex;gap:.65em;padding:.6em 0 .6em 1.6em;line-height:1.28;color:#24271f;font-weight:700;font-size:clamp(16px,1.35vw,18px)}
 .chapters a:before{content:"";position:absolute;left:-8px;margin-top:.17em;width:14px;height:14px;background:#fffaf1;border:2px solid #607444;border-radius:50%}
 .chapters a[aria-current]:before{background:var(--clay);border-color:var(--clay)}
 .chapters a[aria-current],.chapters span{color:var(--clay)}
@@ -95,7 +95,7 @@
  .forum-invite{display:flex;gap:16px;align-items:center;padding:0}
  .forum-invite img{width:34%;margin:0}
  .forum-invite span{gap:14px}
- .reading h1{font-size:clamp(32px,6.6vw,48px)}
+ .reading h1{font-size:clamp(29px,5.8vw,42px)}
  .budget-box strong{font-size:clamp(29px,6vw,44px)}
  .related .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

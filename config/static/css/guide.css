@@ -3,18 +3,18 @@
 .guide-intro{justify-content:space-between;margin:0 12px 14px}
 .guide-intro>div{flex:1}
 .guide-path{font-size:15px;word-spacing:.35em;color:#44543b}
-.guide-intro h1{font-size:clamp(42px,6.45vw,90px);line-height:1.04;margin:32px 0 12px}
-.guide-intro p{font-size:clamp(19px,2.1vw,30px);margin:0;line-height:1.3}
+.guide-intro h1{font-size:clamp(36px,5vw,66px);line-height:1.04;margin:32px 0 12px}
+.guide-intro p{font-size:clamp(17px,1.65vw,22px);margin:0;line-height:1.3}
 .guide .sketch{width:43%;height:auto;max-height:350px;object-fit:contain}
 .guide .sprig{display:block;width:clamp(110px,15vw,205px);height:auto;margin-top:20px}
 .guide .sketch,.guide .sprig,.guide-thread img{mix-blend-mode:multiply;filter:contrast(1.35) brightness(1.06)}
 .guide-steps,.guide-bottom section{border-radius:20px;background:var(--sage);padding:var(--gap)}
-.guide h2{font-size:clamp(28px,3.55vw,49px)}
+.guide h2{font-size:clamp(25px,2.8vw,38px)}
 .steps-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(16%,1fr));row-gap:14px}
 .steps-list details{display:contents}
 .guide summary{cursor:pointer;list-style:none}
 .guide summary::-webkit-details-marker{display:none}
-.steps-list summary{grid-row:1;position:relative;text-align:center;color:var(--ink);font:700 clamp(17px,1.9vw,27px)/1.1 PT,serif;letter-spacing:-.03em}
+.steps-list summary{grid-row:1;position:relative;text-align:center;color:var(--ink);font:700 clamp(16px,1.55vw,21px)/1.1 PT,serif;letter-spacing:-.03em}
 .steps-list summary span{display:grid;place-items:center;margin:auto;width:36px;height:36px;border-radius:50%;background:var(--clay);font:800 16px Manrope,sans-serif;color:white}
 .steps-list summary img{display:block;margin:4px auto 8px;width:96%;height:auto;aspect-ratio:1.34;object-fit:contain;mix-blend-mode:multiply;transition:transform .25s}
 .steps-list details:not(:last-child) summary:after{content:"";position:absolute;top:17px;left:calc(50% + 24px);width:calc(100% - 48px);border-top:2px dashed #bb704e}
@@ -29,7 +29,7 @@
 .guide-feature>img{width:100%;height:100%;object-fit:cover}
 .guide-feature>div{align-self:center;padding:clamp(24px,3vw,48px)}
 .guide-feature span:first-child{background:var(--clay);color:white;padding:5px 14px;display:inline-block;border-radius:8px;font-size:16px;font-weight:800}
-.guide-feature h2{margin:16px 0 24px;text-wrap:balance;font-size:clamp(27px,3.35vw,48px)}
+.guide-feature h2{margin:16px 0 24px;text-wrap:balance;font-size:clamp(24px,2.8vw,38px)}
 .guide-feature .button{width:fit-content;padding:12px 26px}
 .guide-feature:hover .button{background:#465b30}
 .guide-titles{justify-content:space-between;gap:12px;flex-wrap:wrap;margin:30px 0 22px}
@@ -42,7 +42,7 @@
 .guide .cards a:after{content:" →";color:var(--clay)}
 .guide-bottom{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:20px;margin-top:42px}
 .guide-bottom section+section{background:#f8eedc}
-.guide-bottom h2{font-size:clamp(26px,3vw,42px)}
+.guide-bottom h2{font-size:clamp(24px,2.5vw,34px)}
 .guide-tools{gap:12px;flex-wrap:wrap}
 .guide-tools a{flex:1 1 190px;background:#fffaf1;border-radius:12px;padding:16px 14px;gap:10px;font-weight:800;line-height:1.2}
 .guide-tools svg{color:var(--ink);width:38px;stroke-width:2.4}
