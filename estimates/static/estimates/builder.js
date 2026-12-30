@@ -215,10 +215,16 @@
                 const link=element('a','Открыть сохранённую смету →');
                 link.href=item.url;feedback.replaceChildren(link);
             } else {
+                const file = await response.blob();
+                const expectedType = action === 'pdf'
+                    ? 'application/pdf'
+                    : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+                if (!file.size || file.type !== expectedType) throw new Error('Invalid export');
                 const link=element('a');
-                link.href=URL.createObjectURL(await response.blob());
+                link.href=URL.createObjectURL(file);
                 link.download='gorod-pozadi.'+action;
                 link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+                form.dispatchEvent(new CustomEvent('estimate-exported', {detail: action}));
                 setMessage('Смета подготовлена.');
             }
         } catch {setMessage('Не удалось завершить операцию. Обновите страницу и попробуйте снова.');}
