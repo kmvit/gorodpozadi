@@ -54,3 +54,12 @@ def portal(context):
         if children := group(column["links"]):
             columns.append({"heading": column["heading"], "links": children})
     return {"home": home, "navigation": navigation, "columns": columns}
+
+
+@register.simple_tag
+def registration_documents(home):
+    from home.models import InfoPage
+
+    if not home:
+        return []
+    return InfoPage.objects.child_of(home).live().public().filter(slug__in=["privacy", "terms"])

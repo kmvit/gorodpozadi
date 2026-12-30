@@ -180,3 +180,9 @@ header{background:#fffaf1}
 .tool-related{margin-top:40px}
 .tool-related .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:640px){.tool-related .cards{grid-template-columns:1fr}}
+
+.info-page{max-width:76ch;margin:1.5rem auto 4rem;line-height:1.7;overflow-wrap:anywhere}
+.info-page h1{margin:1rem 0 1.5rem;text-wrap:balance}
+.info-page h2{margin:1.8em 0 .65em;font-size:clamp(23px,2.4vw,32px)}
+.info-page a{text-decoration:underline;text-underline-offset:.2em}
+.info-page li+li{margin-top:.5em}
