@@ -91,6 +91,8 @@ class HomePage(PageSEO, Page):
         feed = articles.filter(in_feed=True)
         picks = list(feed.order_by("-priority", "-first_published_at")[:4 if self.popular_title else 1])
         fresh = feed.exclude(pk__in=[p.pk for p in picks]).order_by("-first_published_at")[:4]
+        fresh = list(fresh) if self.fresh_title else []
+        shown = {article.pk for article in [*picks, *fresh]}
         lower = []
         for block in self.sections:
             data = block.value
@@ -105,12 +107,21 @@ class HomePage(PageSEO, Page):
                 if kind == "seasonal" and data["season"] != current_season():
                     continue
                 items = selected(articles, data["articles"])
+            if kind in {"feature", "seasonal", "selection"}:
+                items = [article for article in items if article.pk not in shown]
+                shown.update(article.pk for article in items)
             if items:
                 lower.append({"kind": kind, "data": data, "items": items})
+        # Keep the homepage bounded as the journal grows.
+        if len(shown) < 15:
+            extra = list(articles.exclude(pk__in=shown).order_by("-first_published_at", "-pk")[:15 - len(shown)])
+            if extra:
+                position = next((i for i, block in enumerate(lower) if block["kind"] == "about"), len(lower))
+                lower.insert(position, {"kind": "selection", "data": {"heading": "Ещё в журнале"}, "items": extra})
         context.update(
             lead=picks[0] if picks else None,
             popular=picks[1:],
-            fresh=fresh if self.fresh_title else [],
+            fresh=fresh,
             topics=self.featured_topics(),
             lower=lower,
         )

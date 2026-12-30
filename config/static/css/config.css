@@ -125,7 +125,8 @@ header{position:relative;z-index:5;isolation:auto}
 .seasonal .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
 .seasonal h2{display:flex;gap:24px;align-items:center}
 .seasonal h2:after{content:"";height:1px;flex:1;background:var(--line)}
-.editorial .cards a:only-child{grid-column:1/-1;max-width:660px}
+.editorial .cards a:only-child{grid-column:1/-1;display:grid;grid-template-columns:32% 1fr;align-items:center;gap:clamp(16px,3vw,40px)}
+.editorial .cards a:only-child img{margin:0}
 .about{display:flex;align-items:center;gap:4%;padding:clamp(24px,3vw,48px);background:#f7ecd9;border-radius:20px}
 .about img{width:24%;height:auto;aspect-ratio:1.5;object-fit:cover;border-radius:48% 48% 10px 10px}
 .about h2{margin-bottom:12px}
