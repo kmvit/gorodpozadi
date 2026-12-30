@@ -46,6 +46,22 @@ class EditorialTests(TestCase):
             self.assertContains(response, 'class="topic-grid"')
             self.assertEqual(len(response.context["page"].categories), 8)
 
+    def test_unique_previews_in_every_season(self):
+        from bs4 import BeautifulSoup
+
+        source = Article.objects.first()
+        source.get_parent().add_child(instance=Article(
+            title="Сравнение смет", slug="comparison", cover=source.cover,
+            section="build", in_feed=False,
+        )).save_revision().publish()
+        expected = {article.url for article in Article.objects.live().public()}
+        self.assertEqual(len(expected), 15)
+        for season in ("winter", "spring", "summer", "autumn"):
+            with self.subTest(season=season), patch("home.models.current_season", return_value=season):
+                doc = BeautifulSoup(self.client.get("/").content, "html.parser")
+                links = [a["href"] for a in doc.select('a[href^="/articles/"]') if a.find("img")]
+                self.assertCountEqual(links, expected)
+
     def test_no_hidden_articles_or_empty_rubrics(self):
         for slug in ("house","project","cottage"):
             Article.objects.get(slug=slug).unpublish()

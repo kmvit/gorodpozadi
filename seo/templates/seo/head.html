@@ -18,4 +18,4 @@
 {% if seo.graph %}<script type="application/ld+json">{{ seo.graph }}</script>{% endif %}
 {% if seo.yandex %}<meta name="yandex-verification" content="{{ seo.yandex }}">{% endif %}
 {% if seo.google %}<meta name="google-site-verification" content="{{ seo.google }}">{% endif %}
-{% if seo.counter %}<script defer src="{% static 'seo/metrica.js' %}" data-counter="{{ seo.counter }}" data-goals="{{ seo.goals|yesno:'yes,no' }}"></script>{% endif %}
+{% if seo.counter %}<script defer src="{% static 'seo/metrica.js' %}" data-counter="{{ seo.counter }}" data-goals="{{ seo.goals|yesno:'yes,no' }}"></script>{% elif request.path == "/cookies/" %}<script defer src="{% static 'seo/metrica.js' %}"></script>{% endif %}

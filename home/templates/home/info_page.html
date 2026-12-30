@@ -4,6 +4,12 @@
 <article class="info-page">
   <a href="/">Главная</a>
   <h1>{{ page.title }}</h1>
+  {% if page.slug == "cookies" %}
+  <div class="analytics-settings">
+    <p role="status" id="analytics-status">Для изменения настроек нужен JavaScript.</p>
+    <div class="analytics-actions" hidden>{% include "seo/choices.html" %}</div>
+  </div>
+  {% endif %}
   {{ page.body|richtext }}
 </article>
 {% endblock %}
