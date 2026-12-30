@@ -22,6 +22,16 @@
         form.addEventListener('calculated', () => goal('calculator_complete'));
         if (form.hasAttribute('data-calculated')) goal('calculator_complete');
     });
+    const printButton = document.querySelector('.print-tool');
+    if (printButton) {
+        window.addEventListener('beforeprint', () => {
+            if (!printButton.hidden && document.querySelector('#result dl')) goal('calculator_print');
+        });
+    }
+    document.querySelector('.wizard[data-tool]')?.addEventListener('estimate-exported', event => {
+        if (event.detail === 'pdf') goal('calculator_export_pdf');
+        if (event.detail === 'xlsx') goal('calculator_export_xlsx');
+    });
     document.querySelectorAll('a[href^="/forum/"]').forEach(link => {
         link.addEventListener('click', () => {
             if (!location.pathname.startsWith('/forum/')) goal('forum_open');
