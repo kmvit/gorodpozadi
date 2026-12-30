@@ -23,4 +23,8 @@ for path in "$base"/releases/*; do
     [[ $(git -C "$path" rev-parse HEAD) == "$sha" ]] || continue
     git -C "$base/repo" worktree remove "$path"
 done
-docker builder prune -af --filter until=24h
+if [[ ${1:-} == --all-cache ]]; then
+    docker builder prune -af
+else
+    docker builder prune -af --filter until=1h
+fi

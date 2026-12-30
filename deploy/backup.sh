@@ -12,7 +12,7 @@ dest="$(mktemp -d "$base/backups/.partial.XXXXXXXX")"
 trap 'rm -rf -- "$dest"' EXIT
 dc() { docker compose --env-file "$base/production.env" -p gorodpozadi -f compose.production.yml "$@"; }
 dc exec -T db pg_dump -Fc -U gorodpozadi gorodpozadi > "$dest/db.dump"
-dc exec -T db pg_restore --list < "$dest/db.dump" >/dev/null
+dc exec -T db pg_restore --file=/dev/null < "$dest/db.dump" >/dev/null
 dc run -T --rm --no-deps web tar -czf - -C /app/media . > "$dest/media.tar.gz"
 tar -tzf "$dest/media.tar.gz" >/dev/null
 (cd "$dest" && sha256sum db.dump media.tar.gz > SHA256SUMS)
