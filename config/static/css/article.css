@@ -128,3 +128,20 @@
 .article-tools{display:flex;flex-direction:column;align-items:start;margin:26px 0;padding:20px 24px;gap:10px;border-radius:15px;background:#e9edd7;font-size:17px}
 .article-tools strong{font:700 25px PT,serif;color:var(--ink)}
 .article-tools a{color:var(--clay);font-weight:700}
+
+.reading p a[href^="/documents/"][href$=".xlsx"],
+.reading p a[href^="/tools/lumber/?"]{
+  display:block;
+  width:fit-content;
+  max-width:100%;
+  margin:12px 0;
+  padding:12px 18px;
+  border-radius:10px;
+  background:var(--ink);
+  color:#fffaf1;
+  font:700 1rem/1.45 Manrope,sans-serif;
+  text-decoration:none;
+  overflow-wrap:anywhere;
+}
+.reading p a[href^="/documents/"][href$=".xlsx"]:hover,
+.reading p a[href^="/tools/lumber/?"]:hover{background:var(--clay)}
