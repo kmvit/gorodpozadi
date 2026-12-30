@@ -73,9 +73,14 @@
 .photo-grid a{cursor:zoom-in}
 .viewer{background:transparent;color:white;border:0;padding:0;width:min(94vw,1300px)}
 .viewer::backdrop{background:#0d140ef5}
-.viewer img{display:block;max-height:75vh;max-width:100%;margin:auto}
+.viewer img{display:block;max-width:100%;margin:auto}
 .viewer div{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:14px}
-.viewer .dismiss{display:block;margin:0 0 10px auto}
+.viewer .viewer-actions{margin:0 0 10px;justify-content:flex-end}
+.viewer .photo-area{display:block;overflow:auto;max-height:68vh;max-height:68dvh;margin:0;overscroll-behavior:contain}
+.viewer .photo-area img{max-height:68vh;max-height:68dvh;cursor:zoom-in}
+.viewer .photo-area.zoomed img{max-width:none;max-height:none;cursor:zoom-out}
+.viewer .zoom{font-size:16px}
+.viewer span{white-space:pre-line;overflow-wrap:anywhere}
 .viewer button{background:#ffffff24;font-size:22px}
 .related{margin-top:56px;padding-top:30px;border-top:1px solid var(--line)}
 .related .cards{grid-template-columns:repeat(3,minmax(0,1fr))}

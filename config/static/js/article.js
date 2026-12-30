@@ -56,14 +56,34 @@
 
     const viewer = document.querySelector('.viewer');
     const image = viewer.querySelector('img');
+    const area = viewer.querySelector('.photo-area');
+    const zoom = viewer.querySelector('.zoom');
+    function setZoom(enlarged, x = 0.5, y = 0.5) {
+        area.classList.toggle('zoomed', enlarged);
+        zoom.textContent = enlarged ? 'Вписать' : 'Увеличить';
+        if (enlarged) {
+            area.scrollTo(image.clientWidth * x - area.clientWidth / 2,
+                          image.clientHeight * y - area.clientHeight / 2);
+        } else {
+            area.scrollTo(0, 0);
+        }
+    }
+    zoom.addEventListener('click', () => setZoom(!area.classList.contains('zoomed')));
+    image.addEventListener('click', event => {
+        setZoom(!area.classList.contains('zoomed'),
+                event.offsetX / image.clientWidth, event.offsetY / image.clientHeight);
+    });
     let photos, position;
     function show(index) {
         position = (index + photos.length) % photos.length;
         const photo = photos[position];
+        setZoom(false);
         image.src = photo.href;
         image.alt = photo.querySelector('img').alt;
-        const caption = photo.parentElement.querySelector('figcaption')?.textContent || image.alt;
-        viewer.querySelector('span').textContent = (position + 1) + ' / ' + photos.length + ' · ' + caption;
+        const caption = photo.parentElement.querySelector('figcaption')?.innerText.trim() || image.alt;
+        viewer.querySelector('span').textContent = photos.length > 1
+            ? (position + 1) + ' / ' + photos.length + ' · ' + caption
+            : caption;
         viewer.querySelectorAll('[data-step]').forEach(btn => btn.hidden = photos.length < 2);
     }
     for (const grid of article.querySelectorAll('.photo-grid, .inline-photo')) {
