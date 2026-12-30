@@ -1,6 +1,6 @@
 from django import template
 from wagtail.models import Page, Site
-from home.models import HomePage, TopicPage
+from home.models import HomePage, InfoPage, TopicPage
 from estimates.tools import CATALOG
 
 register = template.Library()
@@ -53,7 +53,18 @@ def portal(context):
     for column in footer:
         if children := group(column["links"]):
             columns.append({"heading": column["heading"], "links": children})
-    return {"home": home, "navigation": navigation, "columns": columns}
+    labels = {
+        "about": "О проекте", "editorial": "Редакция", "authors": "Авторы",
+        "editorial-policy": "Редакционная политика", "contacts": "Контакты",
+        "terms": "Условия использования", "privacy": "Конфиденциальность",
+        "cookies": "Cookie и аналитика", "consent": "Согласие при регистрации",
+    }
+    published = set(InfoPage.objects.child_of(home).live().public().filter(
+        slug__in=labels).values_list("slug", flat=True))
+    existing = {link["url"] for column in columns for link in column["links"]}
+    documents = [{"url": f"/{slug}/", "label": label} for slug, label in labels.items()
+                 if slug in published and f"/{slug}/" not in existing]
+    return {"home": home, "navigation": navigation, "columns": columns, "documents": documents}
 
 
 @register.simple_tag

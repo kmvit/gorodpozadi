@@ -192,3 +192,14 @@ header{background:#fffaf1}
 .tool-guide h2{margin:1.2em 0 .4em;font-size:clamp(23px,2.4vw,32px)}
 .tool-guide p{margin:0 0 1.2em}
 @media print{.tool-guide{display:none}}
+
+.portal-docs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 24px;border-top:1px solid var(--line);padding-top:18px}
+.portal-docs a:first-child{margin:0}
+.analytics-choice,.analytics-settings{background:#fffaf1;border:1px solid var(--line);padding:18px;border-radius:16px;font-size:15px;line-height:1.55}
+.analytics-choice{position:fixed;bottom:16px;right:max(3vw,16px);width:min(450px,94vw);max-height:70vh;overflow:auto;box-shadow:0 6px 28px #24391e26;z-index:20}
+.analytics-choice p,.analytics-settings p{margin:0 0 12px}
+.analytics-choice a{text-decoration:underline;text-underline-offset:3px;color:var(--clay)}
+.analytics-actions:not([hidden]){display:flex;flex-wrap:wrap;gap:10px}
+.analytics-actions button{flex:1;padding:10px 12px;border:1px solid var(--ink);border-radius:9px;color:var(--ink);background:transparent;font:inherit;cursor:pointer}
+.analytics-actions button:hover,.analytics-actions button:focus-visible{color:white;background:var(--ink)}
+@media print{.analytics-choice,.analytics-settings{display:none}}
