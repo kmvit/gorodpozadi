@@ -181,7 +181,7 @@ def metadata(context):
 
     title = field("seo_title")
     if not title:
-        title = heading
+        title = context.get("tool_title") or heading
         if isinstance(page, HomePage):
             title = "Строительство частного дома и жизнь за городом"
         elif isinstance(page, TopicPage):

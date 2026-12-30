@@ -7,6 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 from wagtail.models import Site
 
+from .guides import GUIDES
 from .models import ToolsSettings
 from .tools import CATALOG
 
@@ -28,6 +29,24 @@ class ToolsTests(TestCase):
             self.assertIn("BreadcrumbList", [obj["@type"] for obj in graph])
         self.assertEqual(self.client.get("/tools/unknown/").status_code,404)
 
+    def test_public_guides_and_snippets(self):
+        titles, descriptions = set(), set()
+        for slug in CATALOG:
+            with self.subTest(slug=slug):
+                response = self.client.get(f"/tools/{slug}/")
+                doc = BeautifulSoup(response.content, "html.parser")
+                guide = GUIDES[slug]
+                title = doc.title.get_text(strip=True)
+                description = doc.select_one('meta[name="description"]')["content"]
+                self.assertIn(guide.title, title)
+                self.assertEqual(description, guide.description)
+                self.assertIn(guide.example, doc.select_one(".tool-guide").get_text())
+                self.assertIn(guide.question, doc.select_one(".tool-guide").get_text())
+                titles.add(title)
+                descriptions.add(description)
+        self.assertEqual(len(titles), len(CATALOG))
+        self.assertEqual(len(descriptions), len(CATALOG))
+
     def test_settings(self):
         self.settings.full_clean()
         self.settings.tools.stream_block.clean(self.settings.tools)
@@ -37,9 +56,14 @@ class ToolsTests(TestCase):
         item = next(block.value for block in self.settings.tools if block.block_type=="fence")
         item["length"] = 10
         item["title"] = "Секции забора"
+        item["intro"] = "Расчёт для дачного участка"
         self.settings.save()
         self.assertContains(self.client.get("/tools/"), "Секции забора")
-        self.assertEqual(self.client.get("/tools/fence/").context["rows"][0][1], 4)
+        response = self.client.get("/tools/fence/")
+        self.assertEqual(response.context["rows"][0][1], 4)
+        doc = BeautifulSoup(response.content, "html.parser")
+        self.assertIn(item["title"], doc.title.text)
+        self.assertEqual(doc.select_one('meta[name="description"]')["content"], item["intro"])
 
     def test_examples(self):
         examples = dict(heat=84000,compare=200000,blocks=217035,concrete=220500,

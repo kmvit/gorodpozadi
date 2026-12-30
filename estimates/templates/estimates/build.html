@@ -108,6 +108,7 @@
     </details>
   </form>
 </div>
+{% include "estimates/guide.html" %}
 {% include "estimates/related.html" %}
 {{ options|json_script:"rates" }}{{ state|json_script:"initial" }}{{ groups|json_script:"labels" }}
 {% endblock %}
