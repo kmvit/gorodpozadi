@@ -48,5 +48,14 @@
     <strong>{{ column.heading }}</strong>
     {% for link in column.links %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
   </div>{% endfor %}
+  {% if layout.documents %}
+  <div class="portal-docs">{% for link in layout.documents %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}</div>
+  {% endif %}
 </footer>
+{% if seo.counter %}
+<section class="analytics-choice" aria-label="Статистика посещений" hidden>
+  <p>Разрешить Яндекс Метрике собирать статистику посещений с помощью cookie? Это поможет понять, какие статьи и расчёты полезны. <a href="/cookies/">Настройки</a> · <a href="/privacy/">Политика обработки данных</a></p>
+  <div class="analytics-actions">{% include "seo/choices.html" %}</div>
+</section>
+{% endif %}
 </body></html>
