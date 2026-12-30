@@ -1,1 +1,1 @@
-<a class="member-link" href="{% url 'member' writer.pk %}">{% if writer.profile.avatar %}<img src="{{ writer.profile.avatar.url }}" alt="">{% endif %}{{ writer.profile.name|default:writer.username }}</a>
+{% if writer.is_active %}<a class="member-link" href="{% url 'member' writer.pk %}">{% if writer.profile.avatar %}<img src="{{ writer.profile.avatar.url }}" alt="">{% endif %}{{ writer.profile.name|default:writer.username }}</a>{% else %}<strong>{{ writer.profile.name|default:writer.username }}</strong>{% endif %}
