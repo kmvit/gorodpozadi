@@ -14,8 +14,9 @@ svg{width:26px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:ro
 header,nav,footer,.brand,.row,.arrow,.button,.search{display:flex;align-items:center}
 header,footer{gap:var(--gap);padding:22px 0 30px}
 header{font-size:clamp(15px,1.42vw,20px)}
-.brand{line-height:.91;font-size:clamp(26px,2.8vw,40px);gap:8px;margin-right:auto}
-.brand img{width:2.9em;filter:contrast(1.4) brightness(1.06);mix-blend-mode:multiply}
+.brand{line-height:.92;letter-spacing:-.0366em;font-size:clamp(26px,2.8vw,40px);gap:.327em;margin-right:auto}
+.brand img{width:2.9em}
+.brand .gp-mark{width:1.88em;flex:none}
 nav{gap:clamp(18px,2.3vw,36px);font-weight:800}
 .menu{display:none}
 button,.button,[type=submit]{font:700 1em Manrope,sans-serif;background:var(--ink);color:white;border:none;cursor:pointer;border-radius:10px;padding:11px 20px;justify-content:center}
@@ -79,7 +80,7 @@ body{width:92%}
 .cards{gap:20px 12px;font-size:17px}
 .cards img{aspect-ratio:1.35}
 header{gap:10px}
-.brand{font-size:clamp(19px,5.3vw,26px);gap:4px}
+.brand{font-size:clamp(19px,5.78vw,26px)}
 header .button,header form button{font-size:14px;padding:9px 12px}
 nav.open{display:grid;gap:0}
 nav a{border-top:1px solid var(--line);padding:12px}
