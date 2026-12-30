@@ -70,8 +70,13 @@
 <section class="related"><h2>{{ page.related_title }}</h2>{% include "home/cards.html" with articles=recommendations %}</section>
 {% endif %}
 <dialog class="viewer" aria-label="Просмотр фотографий">
-  <button type="button" class="dismiss" aria-label="Закрыть">×</button>
-  <img alt="">
+  <div class="viewer-actions">
+    <button type="button" class="zoom" aria-controls="photo-area">Увеличить</button>
+    <button type="button" class="dismiss" aria-label="Закрыть">×</button>
+  </div>
+  <div class="photo-area" id="photo-area" tabindex="0" role="region" aria-label="Изображение">
+    <img alt="">
+  </div>
   <div><button type="button" data-step="-1" aria-label="Назад">←</button><span aria-live="polite"></span><button type="button" data-step="1" aria-label="Вперёд">→</button></div>
 </dialog>
 {% endblock %}
