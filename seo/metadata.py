@@ -154,7 +154,7 @@ def metadata(context):
     image_path = static(context.get("tool_art", "img/house.webp"))
     if img and (cfg.social or cfg.schema):
         try:
-            image_path = img.get_rendition("fill-1200x630|format-jpeg").url
+            image_path = img.get_rendition("fill-1200x630|format-webp").url
         except SourceImageIOError:
             pass
     data = {

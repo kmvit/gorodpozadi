@@ -16,4 +16,6 @@ for path in / /articles/ /tools/ /tools/house/ /forum/ /robots.txt /sitemap.xml 
   get "$path" >/dev/null
 done
 get /static/css/config.css >/dev/null
+get /favicon.ico >/dev/null
+get /apple-touch-icon.png >/dev/null
 echo "Portal smoke checks passed for $RELEASE_SHA"

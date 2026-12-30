@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static wagtailimages_tags %}
+{% load responsive static wagtailimages_tags %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'estimates/builder.css' %}">
 <script defer src="{% static 'estimates/builder.js' %}"></script>
@@ -9,7 +9,7 @@
   <div class="route"><a href="/">Главная</a> / <a href="/tools/">Калькуляторы</a> / Стоимость дома</div>
   <div class="builder-head">
     <div><h1>{{ cfg.title }}</h1><p>{{ cfg.note }}</p></div>
-    <img src="{% static 'img/build/sprig.webp' %}" alt="">
+    <img src="{% static 'img/build/sprig.webp' %}" width="214" height="66" alt="">
   </div>
   {% if results %}<p>По вашим параметрам, включая доплаты{% for label, value in results.items %} — {{ value|floatformat:"2g" }} ₽{% endfor %}. Ниже можно составить отдельную смету по этапам.</p>{% endif %}
   <noscript><form method="get" class="simple-form">{{ form.as_p }}<button>Рассчитать</button></form><style>.wizard{display:none}</style></noscript>
@@ -47,7 +47,7 @@
       <div data-pane="2" hidden>
         <h2>Выберите элемент дома</h2>
         <div class="drawing">
-          {% if cfg.drawing %}{% image cfg.drawing width-1500 alt="Дом в разрезе" %}{% else %}<img src="{% static 'estimates/house.webp' %}" alt="Дом в разрезе">{% endif %}
+          {% if cfg.drawing %}{% responsive cfg.drawing "400,720,1024,1500" "(max-width: 760px) 92vw, 650px" alt="Дом в разрезе" %}{% else %}{% include "estimates/house_image.html" with sizes="(max-width: 760px) 92vw, 650px" alt="Дом в разрезе" only %}{% endif %}
           <button type="button" data-part="roof">Кровля</button>
           <button type="button" data-part="wall">Стены</button>
           <button type="button" data-part="base">Фундамент</button>
@@ -75,11 +75,11 @@
       </div>
       <div class="summary">
         <div class="overview">
-          {% if cfg.overview %}{% image cfg.overview width-800 alt="" %}{% else %}<img src="{% static 'estimates/overview.webp' %}" alt="">{% endif %}
+          {% if cfg.overview %}{% responsive cfg.overview "320,560,800" "400px" alt="" %}{% else %}<img src="{% static 'estimates/overview.webp' %}" srcset="{% static 'estimates/overview-240.webp' %} 240w, {% static 'estimates/overview.webp' %} 404w" sizes="(max-width: 760px) 220px, 350px" width="404" height="290" alt="">{% endif %}
         </div>
         <div class="distribution" hidden>
           <h2>Ваш бюджет</h2>
-          <div class="donut" aria-hidden="true"><img src="{% static 'img/logo.webp' %}" alt=""></div>
+          <div class="donut" aria-hidden="true"><img src="{% static 'img/logo.webp' %}" width="114" height="81" alt=""></div>
           <div class="legend"></div>
         </div>
         <div class="totals" aria-live="polite">

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static wagtailcore_tags wagtailimages_tags %}
+{% load responsive static wagtailcore_tags wagtailimages_tags %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/journal.css' %}">{% endblock %}
 {% block content %}
 <div class="journal">
@@ -17,7 +17,7 @@
         <button>Найти</button>
       </form>
     </div>
-    {% if journal.sketch %}{% image journal.sketch width-1000 format-webp alt="" class="journal-art" %}{% endif %}
+    {% if journal.sketch %}{% responsive journal.sketch "180,320,600,1000" "(max-width: 760px) 36vw, 430px" alt="" class="journal-art" %}{% endif %}
   </div>
   <div class="journal-categories" role="group" aria-label="Фильтр по рубрикам">
     <a href="{% querystring category=None section=None page=None %}#results"{% if not filter_heading %} aria-current="true"{% endif %}>Все рубрики</a>
@@ -44,8 +44,8 @@
     {% for item in articles %}
     <div class="journal-card">
       <a href="{% pageurl item %}">
-        {% if forloop.counter <= 3 %}{% image item.wide_cover|default:item.cover fill-800x480 format-webp alt="" %}
-        {% else %}{% image item.wide_cover|default:item.cover fill-800x480 format-webp loading="lazy" alt="" %}{% endif %}
+        {% if forloop.counter <= 3 %}{% srcset_image item.wide_cover|default:item.cover fill-{360x216,540x324,800x480} format-webp sizes="(max-width: 640px) 92vw, (max-width: 980px) 44vw, 400px" alt="" %}
+        {% else %}{% srcset_image item.wide_cover|default:item.cover fill-{360x216,540x324,800x480} format-webp sizes="(max-width: 640px) 92vw, (max-width: 980px) 44vw, 400px" loading="lazy" alt="" %}{% endif %}
         <div class="journal-meta"><span>{% if item.rubric %}{{ item.rubric.title }}{% else %}{{ item.get_section_display }}{% endif %}</span>
           {% if item.first_published_at %}<time datetime="{{ item.first_published_at|date:'c' }}">{{ item.first_published_at|date:"j E Y" }}</time>{% endif %}
         </div>

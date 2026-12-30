@@ -1,0 +1,6 @@
+{% load static %}
+{% with prefix="estimates/tools/"|add:slug %}
+<img src="{% static prefix|add:'.webp' %}"
+     srcset="{% static prefix|add:'-240.webp' %} 240w, {% static prefix|add:'.webp' %} 418w"
+     sizes="{{ sizes }}" width="418" height="418" alt="" decoding="async"{% if position > 4 %} loading="lazy"{% endif %}>
+{% endwith %}

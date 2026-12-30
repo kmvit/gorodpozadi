@@ -1,11 +1,11 @@
-{% load wagtailcore_tags wagtailimages_tags %}
+{% load responsive wagtailcore_tags wagtailimages_tags %}
 <div class="cards">
 {% for item in articles %}
   <a href="{% pageurl item %}">
     {% if item.wide_cover_id and not compact %}
-      {% image item.wide_cover width-700 alt="" loading="lazy" %}
+      {% responsive item.wide_cover "200,360,520,700" "(max-width: 640px) 46vw, (max-width: 1080px) 44vw, 400px" alt="" loading="lazy" %}
     {% else %}
-      {% image item.cover width-700 alt="" loading="lazy" %}
+      {% responsive item.cover "200,360,520,700" "(max-width: 640px) 46vw, (max-width: 1080px) 44vw, 400px" alt="" loading="lazy" %}
     {% endif %}
     {{ item.title }}
   </a>
