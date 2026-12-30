@@ -31,7 +31,7 @@ def listing(request, section=None):
     active = get_object_or_404(Section, slug=section) if section else None
     if response := first_page_redirect(request):
         return response
-    topics = Topic.public_list().select_related("author")
+    topics = Topic.public_list().select_related("author__profile")
     if active:
         topics = topics.filter(section=active)
     query = request.GET.get("q", "").strip()[:120]
@@ -87,7 +87,7 @@ def _thread(request, topic, form):
 
 
 def discussion(request, pk):
-    topic = get_object_or_404(Topic.public_list().select_related("author"), pk=pk)
+    topic = get_object_or_404(Topic.public_list().select_related("author__profile"), pk=pk)
     return first_page_redirect(request) or _thread(request, topic, ReplyForm())
 
 

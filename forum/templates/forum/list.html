@@ -34,7 +34,7 @@
       <div>
         <a class="board-label" href="{% url 'forum_section' item.section.slug %}">{{ item.section.title }}</a>
         <h2><a href="{% url 'discussion' item.pk %}">{{ item.title }}</a></h2>
-        <small>{% firstof item.author.username "Редакция" %} · {{ item.created|date:"j E Y" }}{% if item.closed %} · Обсуждение закрыто{% endif %}</small>
+        <small>{% firstof item.author.profile.name item.author.username "Редакция" %} · {{ item.created|date:"j E Y" }}{% if item.closed %} · Обсуждение закрыто{% endif %}</small>
       </div>
       <a class="reply-count" href="{% url 'discussion' item.pk %}#answers" aria-label="Ответов {{ item.replies }}">
         <svg viewBox="0 0 24 24"><path d="M7 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-5 4z"/></svg>{{ item.replies }}
