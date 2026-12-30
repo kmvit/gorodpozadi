@@ -35,3 +35,6 @@ curl -fsS --max-time 15 --retry 3 "https://$SITE_DOMAIN/healthz/" | python3 -c \
 ln -sfn "$PWD" "$base/next"
 mv -Tf "$base/next" "$base/current"
 printf '%s %s\n' "$(date -u +%FT%TZ)" "$RELEASE_SHA" >> "$base/releases.log"
+if [[ -s "$base/releases.log" && $(awk '!seen[$2]++ {n++} END {print n}' "$base/releases.log") -ge 2 ]]; then
+    bash deploy/cleanup-releases.sh
+fi
