@@ -11,6 +11,7 @@ from wagtail.snippets.blocks import SnippetChooserBlock
 
 from forum.models import Topic
 from seo.models import PageSEO, SEOSettings
+from seo.pagination import first_page_redirect
 from .article_blocks import Calculators, Content
 from .blocks import About, Calculator, Feature, FooterColumn, Guide, MenuItem, Seasonal, Selection
 
@@ -193,6 +194,9 @@ class Journal(PageSEO, Page):
     content_panels = Page.content_panels + [
         FieldPanel(key) for key in ("intro", "sketch", "placeholder", "per_page", "show_excerpt")
     ]
+
+    def serve(self, request, *args, **kwargs):
+        return first_page_redirect(request) or super().serve(request, *args, **kwargs)
 
     def get_context(self, request):
         from .journal import journal_context

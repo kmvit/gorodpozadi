@@ -23,13 +23,14 @@ button,.button,[type=submit]{font:700 1em Manrope,sans-serif;background:var(--in
 button:hover,.button:hover,[type=submit]:hover{background:#465b30;color:white}
 footer{border-top:1px solid var(--line);margin-top:60px;font-size:15px}
 footer a:first-child{margin-right:auto}
+.home-heading{font-size:clamp(24px,3vw,40px);margin:0 0 20px;text-wrap:balance}
 .top,.bottom{display:grid;grid-template-columns:minmax(0,1.94fr) minmax(0,1fr);gap:var(--gap)}
 .hero{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;position:relative;isolation:isolate;border-radius:20px;overflow:hidden;padding:4.6%;min-height:clamp(380px,39vw,550px)}
 .hero:only-child{grid-column:1/-1}
 .hero img,.hero:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .hero:before{content:"";z-index:-1;background:linear-gradient(transparent 38%,#13160ef0)}
 .hero span{background:var(--clay);color:white;border-radius:9px;font-size:clamp(12px,1vw,16px);text-transform:uppercase;letter-spacing:.045em;font-weight:800;padding:6px 13px}
-.hero h1{color:#fff7e6;font-size:clamp(36px,4.3vw,62px);line-height:1.06;margin:10px 0 0;text-wrap:balance}
+.hero h2{color:#fff7e6;font-size:clamp(36px,4.3vw,62px);line-height:1.06;margin:10px 0 0;text-wrap:balance}
 .popular{display:flex;flex-direction:column}
 .popular h2{margin-bottom:4px}
 .row{flex:1;padding:1.2vw 0;gap:5%;font-weight:800;font-size:clamp(18px,1.9vw,27px);line-height:1.22;letter-spacing:-.035em}
@@ -71,7 +72,7 @@ nav.open{display:flex}
 body{width:92%}
 .top,.bottom{grid-template-columns:1fr}
 .hero{min-height:clamp(310px,73vw,430px)}
-.hero h1{font-size:clamp(30px,7vw,44px)}
+.hero h2{font-size:clamp(30px,7vw,44px)}
 .row{gap:14px;padding:12px 0}
 .row img{width:27%;max-width:115px}
 #tools{grid-template-columns:1fr;gap:9px}
@@ -87,7 +88,7 @@ nav a{border-top:1px solid var(--line);padding:12px}
 footer{font-size:13px;gap:12px}
 article{font-size:17px}
 }
-.hero h1,.row,.cards a{overflow-wrap:anywhere}
+.hero h2,.row,.cards a{overflow-wrap:anywhere}
 
 /* Навигация */
 header{position:relative;z-index:5;isolation:auto}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load responsive static wagtailcore_tags wagtailimages_tags %}
+{% load seo_tags responsive static wagtailcore_tags wagtailimages_tags %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/journal.css' %}">{% endblock %}
 {% block content %}
 <div class="journal">
@@ -57,13 +57,13 @@
   </div>
   {% if articles.has_other_pages %}
   <div class="journal-pages" role="navigation" aria-label="Страницы журнала">
-    {% if articles.has_previous %}<a rel="prev" href="{% querystring page=articles.previous_page_number %}#results" aria-label="Назад">←</a>{% endif %}
+    {% if articles.has_previous %}<a rel="prev" href="{% page_link request articles.previous_page_number %}#results" aria-label="Назад">←</a>{% endif %}
     {% for n in page_numbers %}
       {% if n == articles.number %}<span aria-current="page">{{ n }}</span>
       {% elif n == articles.paginator.ELLIPSIS %}<span>{{ n }}</span>
-      {% else %}<a href="{% querystring page=n %}#results">{{ n }}</a>{% endif %}
+      {% else %}<a href="{% page_link request n %}#results">{{ n }}</a>{% endif %}
     {% endfor %}
-    {% if articles.has_next %}<a rel="next" href="{% querystring page=articles.next_page_number %}#results" aria-label="Далее">→</a>{% endif %}
+    {% if articles.has_next %}<a rel="next" href="{% page_link request articles.next_page_number %}#results" aria-label="Далее">→</a>{% endif %}
   </div>
   {% endif %}
   {% else %}
