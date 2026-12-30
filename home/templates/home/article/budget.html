@@ -1,9 +1,9 @@
-{% load wagtailcore_tags wagtailimages_tags %}
+{% load responsive wagtailcore_tags wagtailimages_tags %}
 <div class="budget-box">
   <div>{{ value.title }}<strong>{{ total|floatformat:"0g" }} ₽</strong>
     {% if value.note %}<small>{{ value.note }}</small>{% endif %}
   </div>
-  {% if value.image %}{% image value.image width-860 format-webp alt="" %}{% endif %}
+  {% if value.image %}{% responsive value.image "300,540,860" "(max-width: 760px) 70vw, 430px" alt="" %}{% endif %}
 </div>
 {% if value.intro %}{{ value.intro|richtext }}{% endif %}
 <h2>{{ value.heading }}</h2>

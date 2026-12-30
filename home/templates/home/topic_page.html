@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static wagtailcore_tags wagtailimages_tags %}
+{% load responsive static wagtailcore_tags wagtailimages_tags %}
 {% block extra_head %}
 {% if guide %}<link rel="stylesheet" href="{% static 'css/guide.css' %}">{% endif %}
 {% endblock %}
@@ -11,9 +11,9 @@
       <div class="guide-path"><a href="/">Главная</a> / <a href="{% pageurl page.get_parent %}">Рубрики</a> / {{ page.title }}</div>
       <h1>{{ page.title }}</h1>
       {% if page.intro %}<p>{{ page.intro }}</p>{% endif %}
-      <img class="sprig" src="{% static 'img/build/sprig.webp' %}" alt="">
+      <img class="sprig" src="{% static 'img/build/sprig.webp' %}" width="214" height="66" alt="">
     </div>
-    {% if guide.sketch %}{% image guide.sketch width-950 format-webp class="sketch" alt="" %}{% endif %}
+    {% if guide.sketch %}{% responsive guide.sketch "320,560,950" "(max-width: 760px) 76vw, 460px" class="sketch" alt="" %}{% endif %}
   </div>
   {% if stages %}
   <section class="guide-steps">
@@ -23,7 +23,7 @@
       <details name="stage">
         <summary>
           <span>{{ forloop.counter|stringformat:"02d" }}</span>
-          {% image step.image width-440 format-webp alt="" %}
+          {% responsive step.image "140,260,440" "(max-width: 760px) 30vw, 190px" alt="" %}
           {{ step.name }}
         </summary>
         <div class="step-info">
@@ -38,7 +38,7 @@
   {% endif %}
   {% if feature %}
   <a class="guide-feature" href="{% pageurl feature %}">
-    {% image guide.photo|default:feature.cover width-1200 format-webp alt="" %}
+    {% responsive guide.photo|default:feature.cover "400,720,1200" "(max-width: 760px) 92vw, 600px" alt="" %}
     <div><span>{{ guide.label }}</span><h2>{{ feature.title }}</h2>
       <span class="button">{{ guide.action }} →</span>
     </div>
@@ -73,7 +73,7 @@
       {% for thread in threads %}
       <a class="arrow guide-thread" href="{% url 'discussion' thread.pk %}">
         {% if thread.author.profile.avatar %}<img src="{{ thread.author.profile.avatar.url }}" alt="">
-        {% else %}<img src="{% static 'img/tea.webp' %}" alt="">{% endif %}
+        {% else %}<img src="{% static 'img/tea.webp' %}" width="295" height="170" alt="">{% endif %}
         <div>{{ thread.title }}<small>Ответов {{ thread.replies }}</small></div>
       </a>
       {% endfor %}

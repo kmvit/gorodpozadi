@@ -1,5 +1,5 @@
 {% extends "forum/base.html" %}
-{% load static wagtailimages_tags %}
+{% load responsive static wagtailimages_tags %}
 {% block title %}{% if active %}{{ active.title }} · {% endif %}Форум{% endblock %}
 {% block board %}
 <div class="board-head">
@@ -8,7 +8,7 @@
     {% if active.description %}<p>{{ active.description }}</p>{% elif not active and layout.home.board_intro %}<p>{{ layout.home.board_intro }}</p>{% endif %}
     <a class="button" href="{% url 'new_topic' %}{% if active %}?section={{ active.pk }}{% endif %}">＋ Создать тему</a>
   </div>
-  {% if layout.home.forum_image %}{% image layout.home.forum_image width-520 alt="" class="tea" %}{% else %}<img class="tea" alt="" src="{% static 'img/tea.webp' %}">{% endif %}
+  {% if layout.home.forum_image %}{% responsive layout.home.forum_image "120,240,520" "(max-width: 760px) 25vw, 260px" alt="" class="tea" %}{% else %}<img class="tea" alt="" src="{% static 'img/tea.webp' %}" width="295" height="170">{% endif %}
 </div>
 <div class="board-grid">
   <div class="board-sections">

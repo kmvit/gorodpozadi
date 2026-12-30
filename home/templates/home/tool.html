@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static wagtailimages_tags measurement %}
+{% load responsive static wagtailimages_tags measurement %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'estimates/tools.css' %}">
 <script defer src="{% static 'estimates/tools.js' %}"></script>
@@ -39,8 +39,8 @@
       <p class="tool-note">{{ note }}</p>
     </form>
     <section class="tool-output">
-      {% if card.image %}{% image card.image max-600x420 format-webp alt="" %}
-      {% else %}<img src="{% static tool_art %}" alt="">{% endif %}
+      {% if card.image %}{% responsive card.image "240,400,600" "(max-width: 760px) 42vw, 300px" alt="" %}
+      {% else %}{% include "estimates/tool_image.html" with slug=tool_slug sizes="(max-width: 760px) 200px, 300px" only %}{% endif %}
       <div id="result" aria-live="polite">
         {% if rows %}
         <h2>{% if results %}Результат{% else %}Пример расчёта{% endif %}</h2>

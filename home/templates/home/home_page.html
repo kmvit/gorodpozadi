@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% load static wagtailcore_tags wagtailimages_tags %}
+{% load responsive static wagtailcore_tags wagtailimages_tags %}
 {% block title %}{{ page.seo_title|default:"Строительство и жизнь за городом" }}{% endblock %}
 {% block content %}
 {% if lead %}
 <div class="top">
 <a class="hero" href="{% pageurl lead %}">
-{% image lead.cover original as photo %}<img src="{{ photo.url }}" fetchpriority="high" alt="">
+{% responsive lead.cover "480,768,1024,1280,1536" "(max-width: 760px) 92vw, (max-width: 1440px) 62vw, 880px" fetchpriority="high" alt="" %}
 <span>{{ lead.get_section_display }}</span><h1>{{ lead.title }}</h1>
 </a>
 {% if popular %}<section class="popular"><h2>{{ page.popular_title }}</h2>
-{% for item in popular %}<a class="row arrow" href="{% pageurl item %}">{% image item.cover width-320 alt="" %}{{ item.title }}</a>{% endfor %}
+{% for item in popular %}<a class="row arrow" href="{% pageurl item %}">{% responsive item.cover "120,200,320" "(max-width: 760px) 25vw, 148px" alt="" %}{{ item.title }}</a>{% endfor %}
 </section>{% endif %}
 </div>
 {% else %}<h1>{{ page.title }}</h1>{% endif %}
@@ -26,8 +26,8 @@
 {% if fresh or topics %}<div class="bottom">
 {% if fresh %}<section><h2>{{ page.fresh_title }}</h2>{% include "home/cards.html" with articles=fresh compact=True %}</section>{% endif %}
 {% if topics %}<aside><h2>{{ page.forum_title }}</h2>
-{% if page.forum_image %}{% image page.forum_image width-580 class="tea" alt="" loading="lazy" %}
-{% else %}<img class="tea" src="{% static 'img/tea.webp' %}" alt="" loading="lazy">{% endif %}
+{% if page.forum_image %}{% responsive page.forum_image "240,400,580" "260px" class="tea" alt="" loading="lazy" %}
+{% else %}<img class="tea" src="{% static 'img/tea.webp' %}" width="295" height="170" alt="" loading="lazy">{% endif %}
 {% include "home/topics.html" %}
 <a class="button arrow" href="/forum/">{{ page.forum_action }}</a></aside>{% endif %}
 </div>{% endif %}
@@ -40,14 +40,14 @@
 {% elif block.kind == "feature" %}
 {% with story=items.0 %}
 <a class="story" href="{% pageurl story %}">
-{% image story.cover width-1500 loading="lazy" alt="" %}
+{% responsive story.cover "400,720,1080,1500" "(max-width: 760px) 92vw, 56vw" loading="lazy" alt="" %}
 <div><span class="kicker">{{ data.heading }}</span><h2>{{ story.title }}</h2>
 <p>{{ data.intro }}</p>
 <span class="story-link">{{ data.action }} →</span>
 {% if data.badge %}<small>{{ data.badge }}</small>{% endif %}</div></a>
 {% endwith %}
 {% elif block.kind == "about" %}
-{% if data.image %}{% image data.image width-420 loading="lazy" alt="" %}{% endif %}
+{% if data.image %}{% responsive data.image "240,420" "300px" loading="lazy" alt="" %}{% endif %}
 <div><h2>{{ data.heading }}</h2>{{ data.text }}</div>
 {% else %}
 <h2>{{ data.heading }}</h2>

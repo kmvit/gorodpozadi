@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% load static wagtailimages_tags %}
+{% load responsive static wagtailimages_tags %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'estimates/tools.css' %}">{% endblock %}
 {% block content %}
 <div class="tools-page">
   <div class="tools-path"><a href="/">Главная</a> / {{ heading }}</div>
   <div class="tools-heading"><div><h1>{{ heading }}</h1><p>{{ directory.intro }}</p></div>
-    <img src="{% static 'img/build/sprig.webp' %}" alt="">
+    <img src="{% static 'img/build/sprig.webp' %}" width="214" height="66" alt="">
   </div>
   <div class="tool-grid">
   {% for block in directory.tools %}
     <a class="tool-tile" href="{% url 'calculator' block.block_type %}">
-      {% if block.value.image %}{% image block.value.image max-1024x760 format-webp alt="" %}
-      {% elif block.block_type == 'house' %}<img src="{% static 'estimates/house.webp' %}" alt="">
-      {% else %}<img src="{% static 'estimates/tools/' %}{{ block.block_type }}.webp" alt="" {% if forloop.counter > 4 %}loading="lazy"{% endif %}>
+      {% if block.value.image %}{% responsive block.value.image "320,600,1024" "(max-width: 760px) 88vw, 460px" alt="" %}
+      {% elif block.block_type == 'house' %}{% include "estimates/house_image.html" with sizes="(max-width: 760px) 80vw, 360px" alt="" only %}
+      {% else %}{% include "estimates/tool_image.html" with slug=block.block_type sizes="(max-width: 760px) 24vw, 300px" position=forloop.counter only %}
       {% endif %}
       <div>
         {% if forloop.first %}<span class="kicker">С чего начать</span>{% endif %}

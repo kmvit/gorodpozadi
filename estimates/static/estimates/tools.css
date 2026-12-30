@@ -3,7 +3,7 @@
 .tools-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:32px}
 .tools-heading h1{font-size:clamp(36px,5.1vw,72px);margin:0 0 12px}
 .tools-heading p{font-size:clamp(18px,1.65vw,23px);margin:0;max-width:66ch}
-.tools-heading img{width:19%;mix-blend-mode:multiply;filter:contrast(1.35) brightness(1.08)}
+.tools-heading img{width:19%;height:auto;mix-blend-mode:multiply;filter:contrast(1.35) brightness(1.08)}
 .tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .tool-tile,.tool-output,.tool-calc form{display:flex;flex-direction:column;padding:var(--gap);border-radius:18px;background:#faf1e1;border:1px solid #ede2cc}
 .tool-tile{align-items:center;position:relative;gap:16px}

@@ -1,0 +1,7 @@
+{% load static %}
+<img src="{% static 'estimates/house-768.webp' %}"
+     srcset="{% static 'estimates/house-400.webp' %} 400w,
+             {% static 'estimates/house-768.webp' %} 768w,
+             {% static 'estimates/house-1100.webp' %} 1100w,
+             {% static 'estimates/house.webp' %} 1448w"
+     sizes="{{ sizes }}" width="1448" height="1086" alt="{{ alt }}" decoding="async">
