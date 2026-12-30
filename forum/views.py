@@ -2,7 +2,7 @@ import re
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
+from django.core.paginator import InvalidPage, Paginator
 from django.db.models import Count, Q, Exists, OuterRef
 from django.urls import reverse
 from django.db.models.functions import Coalesce
@@ -11,16 +11,26 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from wagtail.models import Page
 
+from seo.pagination import first_page_redirect
 from .forms import ReplyForm, TopicForm
 from .models import Post, Section, Topic
 
 PAGE_SIZE = 30
 
 
+def forum_page(request, items, page_size):
+    try:
+        return Paginator(items, page_size).page(request.GET.get("page", "1"))
+    except InvalidPage as exc:
+        raise Http404("На форуме нет такой страницы.") from exc
+
+
 def listing(request, section=None):
     sections = list(Section.objects.annotate(
         total=Count("topic", filter=Q(topic__visible=True))).order_by("pk"))
     active = get_object_or_404(Section, slug=section) if section else None
+    if response := first_page_redirect(request):
+        return response
     topics = Topic.public_list().select_related("author")
     if active:
         topics = topics.filter(section=active)
@@ -39,7 +49,7 @@ def listing(request, section=None):
         topics = topics.order_by(Coalesce("last_reply", "created").desc(), "-pk")
     return render(request, "forum/list.html", {
         "sections": sections, "active": active, "total": sum(s.total for s in sections),
-        "topics": Paginator(topics, 15).get_page(request.GET.get("page")),
+        "topics": forum_page(request, topics, 15),
         "query": query, "tab": tab,
     })
 
@@ -71,14 +81,14 @@ def _thread(request, topic, form):
         "topic": topic, "quote": quote,
         "saved": profile and profile.bookmarks.filter(pk=topic.pk).exists(),
         "following": request.user.is_authenticated and topic.subscribers.filter(user=request.user).exists(),
-        "posts": Paginator(posts, PAGE_SIZE).get_page(request.GET.get("page")),
+        "posts": forum_page(request, posts, PAGE_SIZE),
         "source": source, "form": form,
     })
 
 
 def discussion(request, pk):
     topic = get_object_or_404(Topic.public_list().select_related("author"), pk=pk)
-    return _thread(request, topic, ReplyForm())
+    return first_page_redirect(request) or _thread(request, topic, ReplyForm())
 
 
 @login_required
@@ -104,4 +114,6 @@ def post_link(request, pk):
     before = post.topic.posts.filter(approved=True).filter(
         Q(created__lt=post.created) | Q(created=post.created, pk__lt=pk)).count()
     url = reverse("discussion", args=[post.topic_id])
-    return redirect(f"{url}?page={before // PAGE_SIZE + 1}#post-{pk}")
+    if before >= PAGE_SIZE:
+        url += f"?page={before // PAGE_SIZE + 1}"
+    return redirect(f"{url}#post-{pk}")

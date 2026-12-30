@@ -2,17 +2,18 @@
 {% load responsive static wagtailcore_tags wagtailimages_tags %}
 {% block title %}{{ page.seo_title|default:"Строительство и жизнь за городом" }}{% endblock %}
 {% block content %}
+<h1 class="home-heading">Строительство и жизнь за городом</h1>
 {% if lead %}
 <div class="top">
 <a class="hero" href="{% pageurl lead %}">
 {% responsive lead.cover "480,768,1024,1280,1536" "(max-width: 760px) 92vw, (max-width: 1440px) 62vw, 880px" fetchpriority="high" alt="" %}
-<span>{{ lead.get_section_display }}</span><h1>{{ lead.title }}</h1>
+<span>{{ lead.get_section_display }}</span><h2>{{ lead.title }}</h2>
 </a>
 {% if popular %}<section class="popular"><h2>{{ page.popular_title }}</h2>
 {% for item in popular %}<a class="row arrow" href="{% pageurl item %}">{% responsive item.cover "120,200,320" "(max-width: 760px) 25vw, 148px" alt="" %}{{ item.title }}</a>{% endfor %}
 </section>{% endif %}
 </div>
-{% else %}<h1>{{ page.title }}</h1>{% endif %}
+{% endif %}
 {% if page.tools %}
 <section id="tools">
 <h2><a href="{% url 'tools' %}">{{ page.tools_title }}</a></h2>

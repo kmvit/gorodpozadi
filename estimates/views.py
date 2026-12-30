@@ -14,6 +14,8 @@ from .pricing import calculate, catalog, text
 
 def builder(request, context):
     cfg = EstimateSettings.for_request(request)
+    if cfg.title != EstimateSettings._meta.get_field("title").get_default():
+        context["tool_title"] = cfg.title
     options = catalog(cfg)
     initial = {key: items[0]["code"] for key, items in options.items()}
     initial.update(area=100, edits={}, extras=[])

@@ -55,6 +55,7 @@
   </div>
   <section class="tool-method"><h2>Как считаем</h2><p>{{ card.method }}</p>
     <a href="{% url 'tools' %}">Все калькуляторы →</a></section>
+  {% include "estimates/guide.html" %}
   {% include "estimates/related.html" %}
 </div>
 {% endblock %}

@@ -21,16 +21,34 @@ def jsonld(graph):
     return mark_safe(data.replace("<", r"\u003C").replace(">", r"\u003E").replace("&", r"\u0026"))
 
 
-def person(user):
+def person(user, policy):
     profile = getattr(user, "profile", None)
-    return {"@type": "Person", "name": getattr(profile, "name", "") or user.username}
+    data = {"@type": "Person", "name": getattr(profile, "name", "") or user.username}
+    if user.is_active:
+        data["url"] = policy.absolute(reverse("member", args=[user.pk]))
+    return data
+
+
+def item_list(policy, links):
+    return {"@type": "ItemList", "itemListElement": [
+        {"@type": "ListItem", "position": position, "name": title, "url": policy.absolute(path)}
+        for position, (title, path) in enumerate(links, start=1)
+    ]}
 
 
 def structured(policy, context, meta, page, topic, section):
     cfg = policy.settings
     url = meta["canonical"]
     root = policy.absolute("/")
-    org = {"@type": "Organization", "name": cfg.brand, "url": root}
+    home = context["layout"].get("home")
+    logo = static("img/gp.svg")
+    if home and home.logo:
+        try:
+            logo = home.logo.get_rendition("width-220|format-webp").url
+        except SourceImageIOError:
+            pass
+    org = {"@type": "Organization", "@id": root + "#publisher", "name": cfg.brand,
+           "url": root, "logo": policy.absolute(logo)}
     website = {"@type": "WebSite", "@id": root + "#site", "url": root,
                "name": cfg.brand, "inLanguage": "ru", "publisher": org}
     entity = {"@type": "WebPage", "url": url, "name": meta["title"],
@@ -59,8 +77,15 @@ def structured(policy, context, meta, page, topic, section):
         entity["@type"] = "CollectionPage"
     elif context.get("directory"):
         entity["@type"] = "CollectionPage"
+        entity["mainEntity"] = item_list(policy, (
+            (block.value["title"], reverse("calculator", args=[block.block_type]))
+            for block in context["directory"].tools
+        ))
     elif context.get("tool_slug"):
         crumbs.append((context["directory_title"], policy.absolute("/tools/")))
+        entity["mainEntity"] = {"@type": "WebApplication", "name": context["heading"],
+                                "url": url, "description": meta["description"],
+                                "inLanguage": "ru", "applicationCategory": "UtilitiesApplication"}
     elif topic or section:
         crumbs.append(("Форум", policy.absolute("/forum/")))
         if section:
@@ -68,15 +93,25 @@ def structured(policy, context, meta, page, topic, section):
         if topic:
             crumbs.append((topic.section.title, policy.absolute(reverse("forum_section", args=[topic.section.slug]))))
             if topic.body.strip():
-                author = person(topic.author) if topic.author_id else org
+                author = person(topic.author, policy) if topic.author_id else org
                 graph.append({"@type": "DiscussionForumPosting", "url": url, "headline": topic.title,
                     "author": author, "text": topic.body, "datePublished": topic.created.isoformat(),
                     "comment": [{"@type": "Comment", "text": post.body, "url": url + f"#post-{post.pk}",
                                  "datePublished": post.created.isoformat(),
-                                 "author": person(post.author)}
+                                 "author": person(post.author, policy)}
                                 for post in context["posts"]]})
     elif isinstance(page, (TopicsIndex, Journal)) or context.get("topics") is not None and not page:
         entity["@type"] = "CollectionPage"
+    if isinstance(page, (Journal, TopicPage, TopicsIndex)):
+        if isinstance(page, TopicsIndex):
+            items = context["items"]
+        elif context.get("guide"):
+            items = ([context["feature"]] if context["feature"] else []) + context["listing"]
+        else:
+            items = context["articles"]
+        entity["mainEntity"] = item_list(policy, (
+            (item.title, item.get_url(request=context["request"])) for item in items
+        ))
     if not isinstance(page, HomePage):
         crumbs.append((meta["heading"], url))
         graph.append({"@type": "BreadcrumbList", "itemListElement": [
@@ -108,13 +143,19 @@ def metadata(context):
         return getattr(obj, name, None) or overrides.get(name)
 
     blocked = policy.blocked(path, obj)
+    number = 1
     if page:
         heading = page.title
         if isinstance(page, HomePage):
             heading = "Строительство и жизнь за городом"
         if isinstance(page, (Journal, TopicPage, TopicsIndex)):
             blocked |= not bool(context.get("items" if isinstance(page, TopicsIndex) else "articles"))
-        if isinstance(page, Journal) and any(request.GET.get(key) for key in ("section","category","query","order")):
+        if isinstance(page, Journal):
+            filtered = any(request.GET.get(key) for key in ("section", "category", "query", "order"))
+            blocked |= filtered
+            if not filtered:
+                number = context["articles"].number
+        elif isinstance(page, TopicPage) and request.GET.get("order"):
             blocked = True
         description = (getattr(page, "lead", "") or getattr(page, "intro", "") or
                        getattr(page, "body", "") or context.get("reading_html"))
@@ -136,14 +177,18 @@ def metadata(context):
     canonical = policy.canonical(path, obj)
     if route in ("forum", "discussion", "forum_section"):
         blocked |= bool(request.GET.get("q") or request.GET.get("tab") or request.GET.get("quote"))
-        result = context["posts"] if topic else context["topics"]
-        if result.number > 1:
-            heading += f" · Страница {result.number}"
-            if not field("canonical"):
-                canonical += f"?page={result.number}"
-    title = field("seo_title") or heading
-    if isinstance(page, Journal) and not blocked and context["articles"].number > 1:
-        number = context["articles"].number
+        number = context["posts" if topic else "topics"].number
+
+    title = field("seo_title")
+    if not title:
+        title = context.get("tool_title") or heading
+        if isinstance(page, HomePage):
+            title = "Строительство частного дома и жизнь за городом"
+        elif isinstance(page, TopicPage):
+            title += " — статьи и советы"
+        elif section:
+            title += " — вопросы и ответы на форуме"
+    if number > 1:
         title += f" · Страница {number}"
         if not field("canonical"):
             canonical += f"?page={number}"

@@ -1,4 +1,5 @@
 import json
+from datetime import timedelta
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from xml.etree import ElementTree
@@ -161,3 +162,86 @@ class SEOTests(TestCase):
         self.assertFalse(any("/tools/" in url or "/forum/" in url for url in self.locations()))
         for path in ("/tools/heat/", "/forum/"):
             self.assertIn("noindex", self.html(path).select_one('meta[name=robots]')["content"])
+
+    def test_home_and_listing_titles(self):
+        home = self.html("/")
+        self.assertEqual([h.text for h in home.select("h1")], ["Строительство и жизнь за городом"])
+        self.assertEqual(home.select_one(".hero h2").text, self.story.title)
+        self.assertIn("Строительство частного дома", home.title.text)
+        self.assertNotEqual(self.html("/topics/life/").title.text, self.html("/articles/life/").title.text)
+        self.assertNotEqual(self.html("/topics/build/").title.text, self.html("/forum/build/").title.text)
+        self.assertIn("noindex", self.html("/topics/build/?order=title").select_one('meta[name=robots]')["content"])
+
+    def test_first_page_and_invalid_numbers(self):
+        for path in ("/articles/", "/forum/", "/forum/build/", reverse("discussion", args=[self.topic.pk]), "/search/"):
+            with self.subTest(path=path):
+                self.assertRedirects(self.client.get(path + "?page=1"), path, status_code=301)
+                for number in ("-1", "0", "999", "xyz"):
+                    self.assertEqual(self.client.get(path, {"page": number}).status_code, 404)
+        self.assertRedirects(self.client.get("/articles/?order=title&page=1&category=build"),
+                             "/articles/?order=title&category=build", status_code=301)
+        self.assertEqual(self.html("/articles/?page=2").select_one('a[rel="prev"]')["href"], "/articles/#results")
+        self.cfg.indexing = False
+        self.cfg.save()
+        doc = self.html("/articles/?page=2")
+        self.assertEqual(doc.select_one('link[rel="canonical"]')["href"], self.cfg.origin + "/articles/?page=2")
+        self.assertIn("noindex", doc.select_one('meta[name=robots]')["content"])
+        self.assertFalse(doc.select('script[type="application/ld+json"]'))
+
+    def test_structured_lists_and_tools(self):
+        for path in ("/articles/?page=2", "/topics/", "/topics/build/", "/tools/"):
+            doc = self.html(path)
+            graph = json.loads(doc.select_one('[type="application/ld+json"]').string)["@graph"]
+            self.assertTrue(graph[0]["publisher"]["logo"].endswith("/img/gp.svg"))
+            listing = graph[1]["mainEntity"]
+            self.assertEqual(listing["@type"], "ItemList")
+            self.assertTrue(listing["itemListElement"])
+            for item in listing["itemListElement"]:
+                self.assertIsNotNone(doc.find("a", href=item["url"].removeprefix(self.cfg.origin)))
+        doc = self.html("/tools/heat/")
+        graph = json.loads(doc.select_one('[type="application/ld+json"]').string)["@graph"]
+        self.assertEqual(graph[1]["mainEntity"]["@type"], "WebApplication")
+        self.assertEqual(graph[1]["mainEntity"]["name"], doc.h1.get_text(strip=True))
+
+    def test_paginated_editor_overrides(self):
+        section = self.topic.section
+        section.seo_title = "Обсуждения владельцев домов"
+        section.canonical = "/forum/"
+        section.save()
+        Topic.objects.bulk_create([Topic(title=f"Вопрос {i}", visible=True, section=section)
+                                   for i in range(16)])
+        path = reverse("forum_section", args=[section.slug])
+        doc = self.html(path + "?page=2")
+        self.assertIn(section.seo_title + " · Страница 2", doc.title.text)
+        self.assertEqual(doc.select_one('link[rel="canonical"]')["href"], self.cfg.origin + "/forum/")
+        self.assertNotIn(self.cfg.origin + path, self.locations())
+
+    def test_discussion_pagination_and_permalinks(self):
+        self.topic.body = "Что нужно проверить?"
+        self.topic.seo_approved = True
+        self.topic.save()
+        user = get_user_model().objects.create_user("reader")
+        posts = Post.objects.bulk_create([Post(topic=self.topic, author=user, body=f"Ответ {i}", approved=True)
+                                          for i in range(31)])
+        path = reverse("discussion", args=[self.topic.pk])
+        for post, page_query in ((posts[0], ""), (posts[-1], "?page=2")):
+            response = self.client.get(reverse("post_link", args=[post.pk]))
+            self.assertEqual(response.url, f"{path}{page_query}#post-{post.pk}")
+        doc = self.html(path + "?page=2")
+        graph = json.loads(doc.select_one('[type="application/ld+json"]').string)["@graph"]
+        topic = next(item for item in graph if item["@type"] == "DiscussionForumPosting")
+        self.assertEqual(topic["url"], self.cfg.origin + path + "?page=2")
+        self.assertEqual(len(topic["comment"]), 1)
+        self.assertEqual(topic["comment"][0]["author"]["url"], self.cfg.origin + reverse("member", args=[user.pk]))
+
+    def test_published_update_date(self):
+        published = self.story.first_published_at
+        modified = published + timedelta(days=2)
+        Article.objects.filter(pk=self.story.pk).update(last_published_at=modified)
+        doc = self.html(self.story.url)
+        dates = [node["datetime"] for node in doc.select(".meta time")]
+        self.assertEqual(len(dates), 2)
+        self.assertIn("Обновлено", doc.select_one(".meta").get_text())
+        graph = json.loads(doc.select_one('[type="application/ld+json"]').string)["@graph"]
+        story = next(item for item in graph if item["@type"] == "Article")
+        self.assertEqual(story["dateModified"], modified.isoformat(timespec="seconds"))
