@@ -187,3 +187,7 @@ header{background:#fffaf1}
 .info-page h2{margin:1.8em 0 .65em;font-size:clamp(23px,2.4vw,32px)}
 .info-page a{text-decoration:underline;text-underline-offset:.2em}
 .info-page li+li{margin-top:.5em}
+.tool-guide{max-width:76ch;line-height:1.65;overflow-wrap:anywhere}
+.tool-guide h2{margin:1.2em 0 .4em;font-size:clamp(23px,2.4vw,32px)}
+.tool-guide p{margin:0 0 1.2em}
+@media print{.tool-guide{display:none}}

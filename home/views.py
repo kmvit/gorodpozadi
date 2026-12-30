@@ -1,3 +1,4 @@
+from estimates.guides import GUIDES
 from estimates.models import ToolsSettings
 from estimates.tools import CATALOG, ToolForm, compute, comparison_rows
 from wagtail.models import Site
@@ -43,9 +44,14 @@ def calculator(request, slug):
         keys = CATALOG[slug].articles
         found = {p.slug:p for p in articles.filter(slug__in=keys)}
         related = [found[k] for k in keys if k in found]
+    guide = GUIDES[slug]
+    tool = CATALOG[slug]
     context = {
+        "guide": guide,
+        "tool_title": guide.title if card["title"] == tool.title else card["title"],
         "card": card, "tool_slug": slug, "heading": card["title"], "directory_title": cfg.title,
-        "tool_description": card["intro"], "tool_image": card.get("image"), "related":related,
+        "tool_description": guide.description if card["intro"] == tool.description else card["intro"],
+        "tool_image": card.get("image"), "related": related,
         "tool_art": "estimates/house.webp" if slug=="house" else f"estimates/tools/{slug}.webp",
         "note": cfg.note,
     }
