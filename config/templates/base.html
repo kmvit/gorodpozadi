@@ -5,7 +5,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/x-icon" href="{% static 'img/favicon.ico' %}">
 <link rel="icon" type="image/png" sizes="96x96" href="{% static 'img/favicon-96.png' %}">
 <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/apple-touch-icon.png' %}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,7 +20,7 @@
 <body>
 {% wagtailuserbar %}
 <header>
-<a class="brand" href="/">{% if layout.home.logo %}{% responsive layout.home.logo "96,160,220" "(max-width: 760px) 60px, 110px" alt="" %}{% else %}<img src="{% static 'img/logo.webp' %}" width="114" height="81" alt="">{% endif %}{{ layout.home.title|default:"Город позади"|wordwrap:7|linebreaksbr }}</a>
+<a class="brand" href="/">{% if layout.home.logo %}{% responsive layout.home.logo "96,160,220" "(max-width: 760px) 60px, 110px" alt="" %}{% else %}<img class="gp-mark" src="{% static 'img/gp.svg' %}" width="64" height="64" alt="">{% endif %}{{ layout.home.title|default:"Город позади"|wordwrap:7|linebreaksbr }}</a>
 <nav id="menu" aria-label="Основное меню">
 {% for item in layout.navigation %}
 <div class="nav-group">
