@@ -13,6 +13,10 @@ class Profile(models.Model):
     subscriptions = models.ManyToManyField("forum.Topic", related_name="subscribers", blank=True)
     helpful = models.ManyToManyField("forum.Post", related_name="likes", blank=True)
 
+    @property
+    def is_editorial(self):
+        return not self.user.is_active and self.bio == "Редакционная дискуссия"
+
     def __str__(self):
         return self.name or self.user.username
 

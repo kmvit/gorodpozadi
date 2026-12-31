@@ -6,7 +6,7 @@
   <h1>{{ topic.title }}</h1>
   <small>{% if topic.author %}{% include "accounts/author.html" with writer=topic.author %}{% else %}Редакция{% endif %} · {{ topic.created|date:"j E Y" }}</small>
   {{ topic.body|linebreaks }}
-  {% if topic.author and not topic.author.is_active and topic.author.profile.bio == "Редакционная дискуссия" %}<p class="notice">Редакционная дискуссия. Первые ответы подготовлены с помощью ИИ, имена участников вымышлены. Даты смоделированы.</p>{% endif %}
+  {% if topic.author.profile.is_editorial %}<p class="notice">Редакционная дискуссия. Первые ответы подготовлены с помощью ИИ, имена участников вымышлены. Даты смоделированы.</p>{% endif %}
   {% if user.is_authenticated %}
   <div class="actions">
     <form method="post" action="{% url 'bookmarks' topic.pk %}">{% csrf_token %}<button aria-pressed="{{ saved|yesno:'true,false' }}">{% if saved %}Убрать из закладок{% else %}В закладки{% endif %}</button></form>

@@ -12,6 +12,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from wagtail.models import Site, PageViewRestriction
 
+from accounts.models import Profile
 from forum.models import Topic, Post
 from home.models import Article
 from .models import SEOSettings
@@ -215,6 +216,32 @@ class SEOTests(TestCase):
         self.assertIn(section.seo_title + " · Страница 2", doc.title.text)
         self.assertEqual(doc.select_one('link[rel="canonical"]')["href"], self.cfg.origin + "/forum/")
         self.assertNotIn(self.cfg.origin + path, self.locations())
+
+    def test_forum_author_urls_match_public_attribution(self):
+        User = get_user_model()
+        editor = User.objects.create_user("editor", is_active=False)
+        writer = User.objects.create_user("writer", is_active=False)
+        reader = User.objects.create_user("reader")
+        for user in (editor, writer, reader):
+            Profile.objects.create(user=user, name=user.username, bio="Редакционная дискуссия")
+        self.topic.author = editor
+        self.topic.body = "Что проверить?"
+        self.topic.seo_approved = True
+        self.topic.save()
+        for user in (writer, reader):
+            Post.objects.create(topic=self.topic, author=user, body=user.username, approved=True)
+        doc = self.html(reverse("discussion", args=[self.topic.pk]))
+        graph = json.loads(doc.select_one('[type="application/ld+json"]').string)["@graph"]
+        thread = next(item for item in graph if item["@type"] == "DiscussionForumPosting")
+        comments = {item["text"]: item["author"] for item in thread["comment"]}
+        self.assertEqual(thread["author"]["@type"], "Organization")
+        self.assertEqual(thread["author"]["url"], self.cfg.origin + "/")
+        self.assertEqual(comments["writer"], thread["author"])
+        self.assertEqual(comments["reader"]["url"], self.cfg.origin + reverse("member", args=[reader.pk]))
+        self.assertEqual(len(doc.select('.conversation a.member-link[href="/"]')), 2)
+        self.assertIn(f"Редакция «{self.cfg.brand}»", doc.get_text())
+        self.assertIn("имена участников вымышлены", doc.get_text())
+        self.assertEqual(self.client.get(reverse("member", args=[writer.pk])).status_code, 404)
 
     def test_discussion_pagination_and_permalinks(self):
         self.topic.body = "Что нужно проверить?"
