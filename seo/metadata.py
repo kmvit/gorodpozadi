@@ -21,8 +21,10 @@ def jsonld(graph):
     return mark_safe(data.replace("<", r"\u003C").replace(">", r"\u003E").replace("&", r"\u0026"))
 
 
-def person(user, policy):
+def forum_author(user, policy, publisher):
     profile = getattr(user, "profile", None)
+    if user is None or (profile and profile.is_editorial):
+        return {key: publisher[key] for key in ("@type", "@id", "name", "url")}
     data = {"@type": "Person", "name": getattr(profile, "name", "") or user.username}
     if user.is_active:
         data["url"] = policy.absolute(reverse("member", args=[user.pk]))
@@ -93,12 +95,12 @@ def structured(policy, context, meta, page, topic, section):
         if topic:
             crumbs.append((topic.section.title, policy.absolute(reverse("forum_section", args=[topic.section.slug]))))
             if topic.body.strip():
-                author = person(topic.author, policy) if topic.author_id else org
+                author = forum_author(topic.author, policy, org)
                 graph.append({"@type": "DiscussionForumPosting", "url": url, "headline": topic.title,
                     "author": author, "text": topic.body, "datePublished": topic.created.isoformat(),
                     "comment": [{"@type": "Comment", "text": post.body, "url": url + f"#post-{post.pk}",
                                  "datePublished": post.created.isoformat(),
-                                 "author": person(post.author, policy)}
+                                 "author": forum_author(post.author, policy, org)}
                                 for post in context["posts"]]})
     elif isinstance(page, (TopicsIndex, Journal)) or context.get("topics") is not None and not page:
         entity["@type"] = "CollectionPage"
